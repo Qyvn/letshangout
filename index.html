@@ -1,972 +1,793 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>Let's Hang Out — Vote &amp; Pull Up</title>
-  <meta name="description" content="Good people. Great vibes. Unforgettable moments. Vote the next hangout and pull up — Let's Hang Out." />
-  <meta name="theme-color" content="#12082A" />
-  <link rel="icon" href="favicon.jpg" type="image/jpeg" />
-  <link rel="apple-touch-icon" href="logo-512.jpg" />
-  <meta property="og:title" content="Let's Hang Out — Vote &amp; Pull Up" />
-  <meta property="og:description" content="Drop an idea, say why, vote, and pull up. Life happens. Memories are made. People come together." />
-  <meta property="og:image" content="https://qyvn.github.io/letshangout/logo.jpg" />
-  <meta property="og:type" content="website" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <style>
-    :root {
-      --bg: #070414;
-      --bg-2: #12082A;
-      --ink: #F7F3FF;
-      --muted: #C9B8E8;
-      --fb: #1877F2;
-      --ig-1: #833AB4;
-      --ig-2: #E1306C;
-      --ig-3: #F77737;
-      --ig-4: #FCAF45;
-      --wa: #25D366;
-      --x: #000000;
-      --glass: rgba(18, 8, 42, 0.72);
-      --stroke: rgba(255, 255, 255, 0.12);
-      --radius: 22px;
-      --shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
-    }
-    * { box-sizing: border-box; }
-    html, body { margin: 0; padding: 0; }
-    body {
-      font-family: Outfit, system-ui, sans-serif;
-      color: var(--ink);
-      background: var(--bg);
-      min-height: 100dvh;
-      overflow-x: hidden;
-    }
-    body::before {
-      content: "";
-      position: fixed;
-      inset: -20%;
-      z-index: -1;
-      background:
-        radial-gradient(40% 35% at 50% 0%, rgba(131, 58, 180, 0.55), transparent 70%),
-        radial-gradient(30% 30% at 10% 30%, rgba(24, 119, 242, 0.32), transparent 70%),
-        radial-gradient(35% 30% at 90% 25%, rgba(37, 211, 102, 0.22), transparent 70%),
-        radial-gradient(40% 40% at 70% 80%, rgba(225, 48, 108, 0.28), transparent 75%),
-        radial-gradient(30% 30% at 20% 90%, rgba(252, 175, 69, 0.16), transparent 70%),
-        var(--bg-2);
-      pointer-events: none;
-    }
-    .wrap {
-      width: min(760px, calc(100% - 32px));
-      margin: 0 auto;
-      padding: 28px 0 80px;
-    }
-    header { text-align: center; }
-    .logo-wrap {
-      width: min(220px, 62vw);
-      margin: 0 auto 14px;
-      filter: drop-shadow(0 0 28px rgba(225, 48, 108, 0.45)) drop-shadow(0 0 48px rgba(24, 119, 242, 0.3));
-    }
-    .logo-wrap img {
-      width: 100%;
-      height: auto;
-      display: block;
-      border-radius: 28px;
-    }
-    h1 {
-      font-family: "Bricolage Grotesque", Outfit, sans-serif;
-      font-weight: 800;
-      letter-spacing: -0.03em;
-      font-size: clamp(1.8rem, 6vw, 2.6rem);
-      margin: 0 0 8px;
-      line-height: 1.05;
-    }
-    .tag {
-      color: var(--muted);
-      font-size: 1.02rem;
-      margin: 0 auto 6px;
-      max-width: 26rem;
-      line-height: 1.45;
-    }
-    .hook {
-      margin: 10px 0 0;
-      font-weight: 700;
-      font-size: 1.08rem;
-    }
-    .tabs {
-      display: grid;
-      grid-template-columns: 1fr 1fr 1fr;
-      gap: 6px;
-      margin: 28px 0 22px;
-      padding: 6px;
-      background: rgba(0, 0, 0, 0.35);
-      border: 1px solid var(--stroke);
-      border-radius: 999px;
-      backdrop-filter: blur(16px);
-    }
-    .tabs button {
-      appearance: none;
-      border: 0;
-      background: transparent;
-      color: var(--ink);
-      font: inherit;
-      font-weight: 700;
-      font-size: 0.95rem;
-      padding: 11px 8px;
-      border-radius: 999px;
-      cursor: pointer;
-      transition: transform 0.15s ease, background 0.15s ease;
-    }
-    .tabs button[aria-selected="true"] {
-      background: linear-gradient(90deg, var(--ig-1), var(--ig-2) 45%, var(--ig-3) 75%, var(--ig-4));
-      color: #fff;
-    }
-    .tabs button:focus-visible, .btn:focus-visible, .sort button:focus-visible, .vote-btn:focus-visible {
-      outline: 2px solid var(--ig-4);
-      outline-offset: 2px;
-    }
-    .panel { display: none; }
-    .panel.active { display: block; }
-    .card {
-      background: var(--glass);
-      border: 1px solid var(--stroke);
-      border-radius: var(--radius);
-      padding: 18px 16px 16px;
-      box-shadow: var(--shadow);
-      backdrop-filter: blur(18px);
-      margin-bottom: 16px;
-    }
-    .card h2 {
-      font-family: "Bricolage Grotesque", Outfit, sans-serif;
-      font-size: 1.25rem;
-      margin: 0 0 6px;
-      letter-spacing: -0.02em;
-    }
-    .card p.lead, .empty, .hint {
-      color: var(--muted);
-      margin: 0 0 14px;
-      line-height: 1.5;
-    }
-    .why-note {
-      display: inline-block;
-      font-size: 0.78rem;
-      font-weight: 700;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-      color: #1a0b10;
-      background: linear-gradient(90deg, var(--ig-4), var(--ig-3));
-      border-radius: 999px;
-      padding: 3px 9px;
-      margin-bottom: 10px;
-    }
-    label {
-      display: block;
-      font-weight: 600;
-      font-size: 0.92rem;
-      margin: 12px 0 6px;
-    }
-    input, textarea, select {
-      width: 100%;
-      font: inherit;
-      font-size: 16px;
-      color: var(--ink);
-      background: rgba(0, 0, 0, 0.35);
-      border: 1px solid var(--stroke);
-      border-radius: 14px;
-      padding: 13px 14px;
-      outline: none;
-    }
-    input:focus, textarea:focus, select:focus {
-      border-color: #a78bfa;
-      box-shadow: 0 0 0 3px rgba(131, 58, 180, 0.35);
-    }
-    textarea { min-height: 96px; resize: vertical; }
-    .row {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 0 12px;
-    }
-    @media (min-width: 560px) {
-      .row.two { grid-template-columns: 1fr 1fr; }
-    }
-    .btn {
-      appearance: none;
-      border: 0;
-      width: 100%;
-      margin-top: 16px;
-      padding: 14px 16px;
-      border-radius: 999px;
-      font: inherit;
-      font-weight: 700;
-      font-size: 1.02rem;
-      cursor: pointer;
-      color: #fff;
-    }
-    .btn:disabled { opacity: 0.65; cursor: wait; }
-    .btn-ig {
-      background: linear-gradient(90deg, var(--ig-1), var(--ig-2) 45%, var(--ig-3) 75%, var(--ig-4));
-    }
-    .btn-wa { background: var(--wa); color: #06210f; }
-    .toolbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      margin: 8px 2px 12px;
-    }
-    .toolbar h2 {
-      font-family: "Bricolage Grotesque", Outfit, sans-serif;
-      font-size: 1.15rem;
-      margin: 0;
-    }
-    .sort {
-      display: flex;
-      gap: 6px;
-      background: rgba(0, 0, 0, 0.35);
-      padding: 4px;
-      border-radius: 999px;
-      border: 1px solid var(--stroke);
-    }
-    .sort button {
-      appearance: none;
-      border: 0;
-      background: transparent;
-      color: var(--muted);
-      font: inherit;
-      font-size: 0.82rem;
-      font-weight: 600;
-      padding: 6px 10px;
-      border-radius: 999px;
-      cursor: pointer;
-    }
-    .sort button[aria-pressed="true"] {
-      background: var(--fb);
-      color: #fff;
-    }
-    .idea {
-      display: grid;
-      grid-template-columns: 1fr auto;
-      gap: 12px;
-      align-items: start;
-    }
-    .idea h3 {
-      font-family: "Bricolage Grotesque", Outfit, sans-serif;
-      margin: 0 0 6px;
-      font-size: 1.12rem;
-      letter-spacing: -0.02em;
-    }
-    .reason {
-      margin: 0 0 8px;
-      line-height: 1.5;
-    }
-    .meta {
-      color: var(--muted);
-      font-size: 0.86rem;
-    }
-    .tally {
-      margin: 10px 0 0;
-      font-weight: 700;
-      font-size: 1.02rem;
-    }
-    .tally .in { color: var(--wa); }
-    .tally .out { color: #ff8fab; }
-    .vote-actions {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      min-width: 98px;
-    }
-    .vote-btn {
-      appearance: none;
-      border: 1px solid var(--stroke);
-      background: #000;
-      color: #fff;
-      border-radius: 14px;
-      padding: 10px 12px;
-      cursor: pointer;
-      text-align: center;
-      font: inherit;
-      font-weight: 700;
-    }
-    .vote-btn:disabled { cursor: default; opacity: 0.85; }
-    .vote-btn.in.mine {
-      background: var(--wa);
-      color: #06210f;
-      border-color: transparent;
-    }
-    .vote-btn.out.mine {
-      background: var(--ig-2);
-      color: #fff;
-      border-color: transparent;
-    }
-    .vote-status {
-      font-size: 0.75rem;
-      font-weight: 700;
-      text-align: center;
-      color: var(--muted);
-      line-height: 1.3;
-    }
-    .event-list { display: flex; flex-direction: column; gap: 0; }
-    .event-card h3 {
-      font-family: "Bricolage Grotesque", Outfit, sans-serif;
-      font-size: 1.25rem;
-      margin: 0 0 8px;
-      letter-spacing: -0.02em;
-    }
-    .event-when {
-      margin: 0 0 6px;
-      font-weight: 700;
-      color: var(--ig-4);
-      font-size: 0.98rem;
-    }
-    .event-place {
-      margin: 0 0 14px;
-      color: var(--muted);
-    }
-    .pull-link {
-      display: inline-block;
-      font-weight: 700;
-      text-decoration: none;
-      color: #06210f;
-      background: var(--wa);
-      border-radius: 999px;
-      padding: 10px 16px;
-    }
-    .pull-link:focus-visible {
-      outline: 2px solid var(--ig-4);
-      outline-offset: 2px;
-    }
-    .hangout {
-      background:
-        linear-gradient(135deg, rgba(24, 119, 242, 0.28), rgba(131, 58, 180, 0.2) 50%, rgba(37, 211, 102, 0.15));
-    }
-    .hangout .kicker {
-      font-size: 0.75rem;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--ig-4);
-      margin: 0 0 6px;
-    }
-    .hangout h2 { font-size: 1.4rem; }
-    .pill {
-      display: inline-block;
-      margin: 4px 6px 0 0;
-      padding: 6px 10px;
-      border-radius: 999px;
-      background: rgba(0, 0, 0, 0.35);
-      border: 1px solid var(--stroke);
-      font-size: 0.9rem;
-    }
-    .toast {
-      position: fixed;
-      left: 50%;
-      bottom: 22px;
-      transform: translateX(-50%) translateY(20px);
-      background: #000;
-      color: #fff;
-      border: 1px solid rgba(255,255,255,0.16);
-      border-radius: 999px;
-      padding: 12px 18px;
-      max-width: min(92vw, 420px);
-      text-align: center;
-      opacity: 0;
-      pointer-events: none;
-      transition: 0.25s ease;
-      z-index: 20;
-      box-shadow: var(--shadow);
-    }
-    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-    .toast.ok { background: #0b3d1c; }
-    .toast.err { background: #4a1020; }
-    footer {
-      text-align: center;
-      color: var(--muted);
-      margin-top: 28px;
-      font-size: 0.92rem;
-      line-height: 1.5;
-    }
-    footer a { color: var(--ink); }
-    .sr-only {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      padding: 0;
-      margin: -1px;
-      overflow: hidden;
-      clip: rect(0,0,0,0);
-      border: 0;
-    }
-    .hp { position: absolute; left: -9999px; height: 0; overflow: hidden; }
-  </style>
-</head>
-<body>
-  <div class="wrap">
-    <header>
-      <div class="logo-wrap">
-        <img src="logo.jpg" width="640" height="640" alt="Let's Hang Out logo" />
-      </div>
-      <h1>Let's Hang Out</h1>
-      <p class="tag">Good people. Great vibes. Unforgettable moments.</p>
-      <p class="hook">Pull up, let's hang out! 🖤</p>
-    </header>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Let's Hang Out</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400;1,500&family=Anton&family=Pinyon+Script&family=Inter:wght@400;500;600&family=Geist+Mono:wght@400&display=swap"
+    />
+    <link rel="stylesheet" href="hark.css" />
+    <link rel="stylesheet" href="hark-hero.css" />
+    <style>
+      /* Miami night: midnight navy, sunset gradient, aqua neon, champagne hairlines. Dark only. */
+      :root,
+      :root[data-theme] {
+        color-scheme: dark;
+        --x-pink: #ff3d8b;
+        --x-coral: #ff6f61;
+        --x-orange: #ffa45c;
+        --x-teal: #3ee6e0;
+        --x-gold: #d6be8c;
+        --x-champagne: #f3e3c3;
+        --x-ink: #12060f;
+        --x-night: #0b0d1f;
+        --x-red: #e0002b;
+        --x-sunset: linear-gradient(100deg, var(--x-pink) 0%, var(--x-coral) 55%, var(--x-orange) 100%);
+        --x-serif: "Playfair Display", "Cormorant Garamond", Georgia, "Times New Roman", serif;
+        --sans: "Inter", -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+        --size-body: 16px;
+        --size-prose: 17px;
+        --text-primary: #f6efe2;
+        --text-secondary: #bcb5c9;
+        --fill-primary: #f3e3c3;
+        --text-primary-on: #0a0b14;
+        --text-secondary-on: #cfc6b0;
+        --fill-primary-on: #07080f;
+        --fill-tertiary: #11132a;
+        --fill-segment: #15172a;
+        --mat-inverse: rgb(8 9 20 / 0.74);
+        --stroke-primary: rgb(214 190 140 / 0.34);
+        --stroke-secondary: rgb(214 190 140 / 0.17);
+        --stroke-primary-on: rgb(214 190 140 / 0.3);
+        --hover-wash: rgb(255 255 255 / 0.06);
+        --hover-wash-primary-on: rgb(255 255 255 / 0.08);
+        --hark-shadow: 0 10px 40px rgb(0 0 0 / 0.55);
+      }
+      body { background-image: radial-gradient(90% 40% at 50% 0%, rgb(255 61 139 / 0.08), transparent 70%); }
+      h1, h2, h3, legend { font-family: var(--x-serif); font-weight: 400; }
+      .theme-btn { display: none; }
+      .seg a[aria-current="true"] { box-shadow: inset 0 0 0 1px var(--stroke-primary); }
 
-    <div class="tabs" role="tablist" aria-label="Let's Hang Out">
-      <button type="button" role="tab" id="tab-vote" aria-controls="panel-vote" aria-selected="true" data-tab="vote">Vote</button>
-      <button type="button" role="tab" id="tab-upcoming" aria-controls="panel-upcoming" aria-selected="false" data-tab="upcoming">Upcoming</button>
-      <button type="button" role="tab" id="tab-pullup" aria-controls="panel-pullup" aria-selected="false" data-tab="pullup">Pull up</button>
+      /* Small uppercase labels */
+      .x-label, .head__eyebrow, .step__eyebrow {
+        font: 500 12px/1.4 var(--sans);
+        letter-spacing: 0.28em;
+        text-transform: uppercase;
+        color: var(--x-gold);
+      }
+
+      /* Sections: a champagne hairline with an art-deco diamond */
+      .section { position: relative; border-top: 0; }
+      .section::before {
+        content: "";
+        position: absolute;
+        inset: 0 0 auto;
+        height: 1px;
+        background: linear-gradient(90deg, transparent, var(--stroke-primary) 18%, var(--stroke-primary) 82%, transparent);
+      }
+      .section::after {
+        content: "";
+        position: absolute;
+        top: -4px;
+        left: 50%;
+        width: 8px;
+        height: 8px;
+        margin-left: -4px;
+        border: 1px solid var(--x-gold);
+        background: var(--fill-primary-on);
+        transform: rotate(45deg);
+      }
+      .head h2 { font: 400 clamp(30px, 6.4vw, 48px)/1.1 var(--x-serif); letter-spacing: -0.01em; }
+      .head h2 em, .x-hero h1 em {
+        font-style: italic;
+        color: var(--x-coral);
+        background: var(--x-sunset);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+
+      /* Hero: full-bleed, full-screen, under the glass nav */
+      body { overflow-x: clip; }
+      .x-hero {
+        position: relative;
+        overflow: hidden;
+        isolation: isolate;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        min-height: 100svh;
+        margin-inline: calc(50% - 50vw);
+        margin-top: -84px;
+        padding: 96px var(--gutter) calc(28px + env(safe-area-inset-bottom, 0px));
+        text-align: center;
+        background:
+          radial-gradient(110% 70% at 50% 112%, rgb(255 61 139 / 0.5), rgb(255 111 97 / 0.22) 38%, transparent 66%),
+          radial-gradient(55% 45% at 92% 0%, rgb(62 230 224 / 0.16), transparent 70%),
+          linear-gradient(180deg, var(--x-night), var(--fill-primary-on));
+      }
+      .x-hero__img { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; object-position: 62% center; }
+      .x-hero::before {
+        content: "";
+        position: absolute;
+        z-index: -1;
+        inset: 0;
+        background:
+          linear-gradient(180deg, rgb(7 8 15 / 0.35) 0%, transparent 18%, transparent 48%, rgb(7 8 15 / 0.7) 78%, rgb(7 8 15 / 0.97) 100%),
+          linear-gradient(90deg, rgb(7 8 15 / 0.55) 0%, rgb(7 8 15 / 0.2) 38%, transparent 60%);
+      }
+      .x-hero__center { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: clamp(18px, 3vh, 28px); width: 100%; padding-bottom: 4px; }
+      .x-hero__logo { position: absolute; top: 92px; left: var(--gutter); width: clamp(72px, 14vw, 120px); margin: 0; }
+      .x-hero__logo img { width: 100%; height: auto; filter: invert(1); mix-blend-mode: screen; }
+
+      /* Wordmark: script "Let's", condensed "Hang Out" with a calm sunset shimmer */
+      .x-hero h1.x-word { text-shadow: none; }
+      .x-word { margin: 0; display: flex; flex-direction: column; align-items: center; line-height: 1; filter: drop-shadow(0 4px 22px rgb(0 0 0 / 0.55)); }
+      .x-word__lets { font: 400 clamp(34px, 8vw, 60px)/0.9 "Pinyon Script", var(--x-serif); color: var(--x-champagne); margin-bottom: -0.12em; position: relative; z-index: 1; }
+      .x-word__big {
+        display: block;
+        font: 400 clamp(64px, 19vw, 168px)/0.92 "Anton", "Oswald", "Impact", sans-serif;
+        letter-spacing: 0.02em;
+        text-transform: uppercase;
+        color: #fff;
+        background: linear-gradient(100deg, #fff 0%, #fff 38%, var(--x-pink) 46%, var(--x-orange) 54%, #fff 62%, #fff 100%);
+        background-size: 260% 100%;
+        background-position: 100% 0;
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        .x-word__big { animation: x-shimmer 3.4s ease-in-out infinite, x-float 3.4s ease-in-out infinite; }
+      }
+      /* Each movement is 0.85s (25% of 3.4s), followed by a calm hold */
+      @keyframes x-shimmer { 0% { background-position: 100% 0; } 25%, 100% { background-position: 0% 0; } }
+      @keyframes x-float { 0%, 50%, 100% { transform: translateY(0); } 25% { transform: translateY(-5px); } }
+      .x-hero__tag { font: 400 clamp(20px, 4.4vw, 30px)/1.15 var(--x-serif); text-shadow: 0 2px 18px rgb(0 0 0 / 0.6); }
+      .x-hero__tag em { font-style: italic; color: var(--x-coral); background: var(--x-sunset); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+
+      /* Newsfeed: a swipeable row of post cards */
+      .x-feed { display: grid; grid-auto-flow: column; grid-auto-columns: 68%; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; margin-inline: calc(var(--gutter) * -1); padding: 4px var(--gutter) 12px; scroll-padding-inline: var(--gutter); scrollbar-width: none; }
+      .x-feed::-webkit-scrollbar { display: none; }
+      @media (min-width: 700px) { .x-feed { grid-auto-flow: row; grid-template-columns: repeat(5, minmax(0, 1fr)); margin-inline: 0; padding: 0; overflow: visible; } }
+
+      /* The Crew: swipeable gallery on phones, 3-up row on desktop */
+      .x-crew { display: grid; grid-auto-flow: column; grid-auto-columns: 86%; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 calc(var(--gutter) * -1); padding: 4px var(--gutter) 12px; scroll-padding-inline: var(--gutter); scrollbar-width: none; list-style: none; }
+      .x-crew::-webkit-scrollbar { display: none; }
+      @media (min-width: 700px) { .x-crew { grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-inline: 0; padding: 0; overflow: visible; } }
+      .x-crew li { scroll-snap-align: start; overflow: hidden; aspect-ratio: 1512 / 1290; border-radius: var(--r-l); border: 1px solid var(--stroke-secondary); background: var(--x-night); }
+      .x-crew img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 0.9s var(--ease-out); }
+      .x-crew li:hover img { transform: scale(1.04); }
+      .x-post { scroll-snap-align: start; position: relative; isolation: isolate; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; gap: 8px; aspect-ratio: 4 / 5; padding: 16px; border-radius: var(--r-l); border: 1px solid var(--stroke-secondary); background: var(--x-night); color: #fff; text-decoration: none; }
+      .x-post img { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; transition: transform 0.9s var(--ease-out); }
+      .x-post::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgb(7 8 15 / 0) 40%, rgb(7 8 15 / 0.88) 100%); }
+      .x-post__tag { align-self: flex-start; padding: 5px 10px; border-radius: var(--r-pill); background: rgb(7 8 15 / 0.6); border: 1px solid var(--stroke-primary); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); font: 600 12px/1 var(--sans); letter-spacing: 0.18em; color: var(--x-champagne); }
+      .x-post__cap { font: 400 clamp(18px, 2.2vw, 22px)/1.2 var(--x-serif); }
+      .x-post__cap::after { content: " \2192"; font: 400 15px/1 var(--sans); color: var(--x-orange); }
+      .x-post:hover img { transform: scale(1.04); }
+      .x-post:focus-visible { outline: 2px solid var(--x-teal); outline-offset: 3px; }
+
+      /* Follow us: five labeled icons */
+      .x-follow { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+      .x-follow a { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 18px 0 14px; border: 1px solid var(--stroke-primary); border-radius: var(--r-pill); background: var(--x-night); color: var(--text-primary); font: 500 13px/1 var(--sans); letter-spacing: 0.12em; text-transform: uppercase; text-decoration: none; }
+      .x-follow svg { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+      .x-follow svg .x-solid { fill: currentColor; stroke: none; }
+      .x-follow a:hover, .x-follow a:focus-visible { color: var(--x-teal); border-color: var(--x-teal); }
+      .x-hero h1 { font: 400 clamp(30px, 7vw, 60px)/1.08 var(--x-serif); letter-spacing: -0.015em; text-shadow: 0 2px 18px rgb(0 0 0 / 0.6); }
+      .x-hero__ctas { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+      .x-hero__ctas .x-cta { margin-top: 0; }
+      @media (max-width: 599px) { .x-hero__ctas { width: min(100%, 360px); flex-direction: column; } .x-hero__ctas a { width: 100%; } }
+      .x-cta--yt { background: linear-gradient(var(--x-night), var(--x-night)) padding-box, linear-gradient(var(--x-red), var(--x-red)) border-box; box-shadow: 0 0 24px rgb(255 0 51 / 0.25); }
+      .x-cta--yt::after { content: "\25B6"; font-size: 12px; color: var(--x-red); }
+      .x-cta--yt:hover { box-shadow: 0 0 36px rgb(255 0 51 / 0.45); }
+
+      /* What we do: big photo tiles, one label each */
+      .x-tiles { display: grid; gap: clamp(8px, 1.6vw, 16px); grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .x-tile { position: relative; isolation: isolate; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; gap: 10px; aspect-ratio: 3 / 4; padding: clamp(14px, 3vw, 28px); border-radius: var(--r-l); border: 1px solid var(--stroke-secondary); background: var(--x-night); }
+      .x-tile--wide { grid-column: 1 / -1; aspect-ratio: 1 / 1; }
+      .x-tile--wide > img:first-child { object-position: center 35%; }
+      @media (min-width: 700px) { .x-tile { aspect-ratio: 4 / 3; } .x-tile--wide { aspect-ratio: 2 / 1; } }
+      .x-tile > img:first-child { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; transition: transform 0.9s var(--ease-out); }
+      .x-tile::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgb(7 8 15 / 0) 45%, rgb(7 8 15 / 0.55) 72%, rgb(7 8 15 / 0.9) 100%); }
+      .x-tile h3 { font: 400 clamp(22px, 5vw, 44px)/1.05 var(--x-serif); color: #fff; text-shadow: 0 2px 14px rgb(0 0 0 / 0.5); }
+      .x-tile--wide h3 { font-size: clamp(30px, 7vw, 56px); }
+      .x-tile__go { display: inline-flex; align-items: center; min-height: 48px; color: inherit; text-decoration: none; }
+      .x-tile__go::after { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: inherit; }
+      .x-tile__go:focus-visible { outline: none; }
+      .x-tile:has(.x-tile__go:focus-visible) { outline: 2px solid var(--x-teal); outline-offset: 3px; }
+      .x-tile:hover > img:first-child { transform: scale(1.04); }
+      .x-tile__btns { position: relative; z-index: 2; display: flex; gap: 8px; }
+      .x-tile__btns a { display: inline-grid; place-items: center; width: var(--tap); height: var(--tap); border-radius: 50%; border: 1px solid var(--stroke-primary); background: rgb(7 8 15 / 0.6); color: #fff; }
+      .x-tile__btns svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; }
+      .x-tile__btns svg .x-solid { fill: currentColor; stroke: none; }
+      .x-tile__btns a:hover, .x-tile__btns a:focus-visible { border-color: var(--x-teal); color: var(--x-teal); }
+      .x-tile__thumb { position: absolute; z-index: 0; top: 16px; right: 16px; width: 26%; max-width: 140px; aspect-ratio: 3 / 4; object-fit: cover; border-radius: var(--r-s); border: 1px solid var(--x-gold); box-shadow: var(--hark-shadow); transform: rotate(3deg); }
+
+      /* Upcoming events: one line each */
+      .x-events { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--stroke-secondary); }
+      .x-events li { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 64px; border-bottom: 1px solid var(--stroke-secondary); }
+      .x-events b { font: 400 clamp(20px, 4vw, 26px)/1.2 var(--x-serif); }
+      .x-events span { font: 500 12px/1.4 var(--sans); letter-spacing: 0.24em; text-transform: uppercase; color: var(--x-gold); }
+
+      /* YouTube subscribe band */
+      .x-yt { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 24px; padding: clamp(22px, 4vw, 32px) clamp(20px, 4vw, 40px); border-radius: var(--r-xl); border: 1px solid var(--stroke-secondary); background: radial-gradient(70% 120% at 100% 50%, rgb(255 0 51 / 0.22), transparent 70%), linear-gradient(180deg, var(--fill-tertiary), var(--x-night)); }
+      .x-yt h2 { font: 400 clamp(26px, 5vw, 40px)/1.1 var(--x-serif); }
+      .x-yt__btn { display: inline-flex; align-items: center; justify-content: center; gap: 12px; min-height: 60px; padding: 0 44px; border-radius: var(--r-pill); background: var(--x-red); color: #fff; font: 600 15px/1 var(--sans); letter-spacing: 0.18em; text-transform: uppercase; text-decoration: none; box-shadow: 0 10px 34px rgb(255 0 51 / 0.38); }
+      .x-yt__btn svg { width: 20px; height: 20px; fill: #fff; }
+      .x-yt__btn:hover { box-shadow: 0 10px 44px rgb(255 0 51 / 0.6); }
+      .x-yt__btn:focus-visible { outline: 2px solid var(--x-teal); outline-offset: 4px; }
+      @media (max-width: 599px) { .x-yt__btn { width: 100%; } }
+
+      /* Merch placeholders */
+      .x-merch { display: grid; gap: clamp(8px, 1.6vw, 16px); grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .x-merch > div { display: grid; place-content: center; gap: 6px; aspect-ratio: 1 / 1; padding: 12px; text-align: center; border-radius: var(--r-l); border: 1px dashed var(--stroke-primary); background: radial-gradient(80% 80% at 50% 0%, rgb(214 190 140 / 0.08), transparent 70%), var(--x-night); }
+      .x-merch h3 { font: 400 clamp(18px, 3.6vw, 28px)/1.2 var(--x-serif); }
+      .x-merch .x-label { letter-spacing: 0.18em; }
+
+      .x-cta {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        min-height: 54px;
+        padding: 0 34px;
+        margin-top: 10px;
+        border: 1px solid transparent;
+        border-radius: var(--r-pill);
+        background: linear-gradient(var(--x-night), var(--x-night)) padding-box, var(--x-sunset) border-box;
+        color: var(--text-primary);
+        font: 500 13px/1 var(--sans);
+        letter-spacing: 0.24em;
+        text-transform: uppercase;
+        text-decoration: none;
+        box-shadow: 0 0 24px rgb(255 61 139 / 0.28);
+      }
+      .x-cta::after { content: "\2192"; letter-spacing: 0; font-size: 16px; color: var(--x-orange); }
+      .x-cta:hover { box-shadow: 0 0 36px rgb(255 61 139 / 0.5), 0 0 12px rgb(255 164 92 / 0.35); }
+
+      .x-social { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 28px; }
+      .x-social a {
+        display: inline-grid;
+        place-items: center;
+        width: 48px;
+        height: 48px;
+        border: 1px solid var(--stroke-primary);
+        border-radius: 50%;
+        background: rgb(7 8 15 / 0.5);
+        -webkit-backdrop-filter: blur(8px);
+        backdrop-filter: blur(8px);
+        color: var(--text-primary);
+      }
+      .x-social svg { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+      .x-social svg .x-solid { fill: currentColor; stroke: none; }
+      .x-social a:hover, .x-social a:focus-visible { color: var(--x-teal); border-color: var(--x-teal); box-shadow: 0 0 18px rgb(62 230 224 / 0.35), inset 0 0 12px rgb(62 230 224 / 0.12); }
+      .cards h3 { font: 400 26px/1.2 var(--x-serif); }
+
+      /* Reading, folded away: About, How it works, House rules */
+      .x-acc { border-top: 1px solid var(--stroke-secondary); }
+      .x-acc details { border-bottom: 1px solid var(--stroke-secondary); }
+      .x-acc summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 68px; cursor: pointer; list-style: none; font: 400 clamp(22px, 4.4vw, 30px)/1.2 var(--x-serif); }
+      .x-acc summary::-webkit-details-marker { display: none; }
+      .x-acc summary::after { content: "+"; font: 300 28px/1 var(--sans); color: var(--x-gold); transition: transform var(--dur-quick) var(--ease-out); }
+      .x-acc details[open] summary::after { transform: rotate(45deg); }
+      .x-acc summary:focus-visible { outline: 2px solid var(--x-teal); outline-offset: 4px; }
+      .x-lines { list-style: none; margin: 0 0 20px; padding: 0; counter-reset: line; }
+      .x-lines li { padding: 12px 0; font: 400 var(--size-prose)/1.45 var(--sans); color: var(--text-secondary); border-top: 1px solid var(--stroke-secondary); }
+      .x-lines li:first-child { border-top: 0; }
+      ol.x-lines li { counter-increment: line; display: grid; grid-template-columns: 40px minmax(0, 1fr); align-items: baseline; }
+      ol.x-lines li::before { content: counter(line, decimal-leading-zero); font: 400 22px/1 var(--x-serif); color: var(--x-coral); }
+      .x-lines b { color: var(--text-primary); font-weight: 500; }
+      .x-acc__tag { margin: -6px 0 22px; font: italic 400 18px/1.4 var(--x-serif); color: var(--x-champagne); }
+
+      /* Request access: a big panel that opens the form */
+      .x-join { scroll-margin-top: calc(env(safe-area-inset-top, 0px) + 80px); }
+      .x-join__toggle {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        width: 100%;
+        min-height: 112px;
+        padding: 0 clamp(22px, 4vw, 40px);
+        border: 1px solid transparent;
+        border-radius: var(--r-xl);
+        background: radial-gradient(90% 140% at 50% 130%, rgb(255 61 139 / 0.32), transparent 70%) padding-box, linear-gradient(var(--x-night), var(--x-night)) padding-box, var(--x-sunset) border-box;
+        box-shadow: 0 0 40px rgb(255 61 139 / 0.2);
+        color: var(--text-primary);
+        font: 400 clamp(28px, 6vw, 46px)/1.1 var(--x-serif);
+        text-align: left;
+        cursor: pointer;
+      }
+      .x-join__toggle:focus-visible { outline: 2px solid var(--x-teal); outline-offset: 4px; }
+      .x-join__icon { flex: none; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: var(--x-sunset); background-color: var(--x-coral); color: var(--x-ink); font: 400 28px/1 var(--sans); transition: transform var(--dur-quick) var(--ease-out); }
+      .x-join__toggle[aria-expanded="true"] .x-join__icon { transform: rotate(45deg); }
+      .x-join__body { display: grid; gap: 20px; padding-top: 24px; }
+
+      /* Form */
+      .x-form { display: grid; gap: 22px; max-width: 760px; }
+      .x-form fieldset { border: 1px solid var(--stroke-secondary); margin: 0; padding: 26px clamp(18px, 3vw, 32px) 28px; display: grid; gap: 18px; border-radius: var(--r-l); background: linear-gradient(180deg, var(--fill-tertiary), var(--x-night)); min-width: 0; }
+      .x-form legend { float: left; width: 100%; font: 400 clamp(24px, 3vw, 28px)/1.2 var(--x-serif); margin: 0; padding: 0; }
+      .x-form legend + * { clear: both; }
+      .x-grid { display: grid; gap: 18px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      @media (max-width: 599px) { .x-grid { grid-template-columns: 1fr; } }
+      .x-field { display: grid; gap: 8px; min-width: 0; align-content: start; }
+      .x-field--wide { grid-column: 1 / -1; }
+      .x-field label { font: 500 12px/1.4 var(--sans); letter-spacing: 0.14em; text-transform: uppercase; color: var(--x-champagne); }
+      .x-field label small { font: 400 12px/1.4 var(--sans); letter-spacing: 0.02em; text-transform: none; color: var(--text-secondary); }
+      .x-field input, .x-field textarea {
+        font: 400 16px/1.3 var(--sans);
+        color: var(--text-primary);
+        background: var(--fill-primary-on);
+        border: 1px solid rgb(214 190 140 / 0.42);
+        border-radius: var(--r-s);
+        min-height: 54px;
+        padding: 12px 16px;
+        width: 100%;
+        transition: border-color var(--dur-quick) ease, box-shadow var(--dur-quick) ease;
+      }
+      .x-field textarea { min-height: 88px; resize: vertical; }
+      .x-field input:focus, .x-field textarea:focus { border-color: var(--x-teal); box-shadow: 0 0 0 3px rgb(62 230 224 / 0.22), 0 0 18px rgb(62 230 224 / 0.18); outline: none; }
+      .x-check input:focus-visible { outline: 2px solid var(--x-teal); outline-offset: 3px; }
+      .x-checks { display: grid; gap: 0; padding: 4px 18px; border-radius: var(--r-m); background: var(--fill-primary-on); border: 1px solid var(--stroke-secondary); }
+      .x-check {
+        display: grid;
+        grid-template-columns: 24px 1fr;
+        gap: 14px;
+        align-items: start;
+        padding: 16px 0;
+        min-height: var(--tap);
+        border-bottom: 1px solid var(--stroke-secondary);
+        font: 400 var(--size-body)/1.45 var(--sans);
+        cursor: pointer;
+      }
+      .x-check:last-child { border-bottom: 0; }
+      .x-check input { width: 22px; height: 22px; margin: 1px 0 0; accent-color: var(--x-pink); }
+      .x-submit-row { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; }
+      .x-submit {
+        min-height: 60px;
+        padding: 0 40px;
+        border: 0;
+        border-radius: var(--r-pill);
+        background: var(--x-sunset);
+        background-color: var(--x-coral);
+        color: var(--x-ink);
+        font: 600 14px/1 var(--sans);
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        box-shadow: 0 10px 30px rgb(255 61 139 / 0.28);
+        cursor: pointer;
+      }
+      .x-submit:not(:disabled):hover { box-shadow: 0 10px 40px rgb(255 61 139 / 0.5), 0 0 16px rgb(255 164 92 / 0.4); }
+      .x-submit:focus-visible { outline: 2px solid var(--x-teal); outline-offset: 4px; }
+      .x-submit:disabled { opacity: 0.5; cursor: default; }
+      @media (max-width: 599px) { .x-submit { width: 100%; } }
+      .x-msg { font: 500 var(--size-small)/1.4 var(--sans); color: var(--text-secondary); }
+      .x-msg.is-error { color: var(--fill-system-red); }
+      .x-thanks {
+        display: grid;
+        gap: 10px;
+        padding: clamp(28px, 5vw, 44px);
+        max-width: 760px;
+        border: 1px solid transparent;
+        border-radius: var(--r-l);
+        background: radial-gradient(90% 120% at 50% 120%, rgb(255 61 139 / 0.22), transparent 70%) padding-box, linear-gradient(var(--x-night), var(--x-night)) padding-box, var(--x-sunset) border-box;
+        box-shadow: 0 0 40px rgb(255 61 139 / 0.18);
+        text-align: center;
+      }
+      .x-thanks p:first-child { font: 400 clamp(24px, 4vw, 34px)/1.25 var(--x-serif); }
+      .x-thanks:focus { outline: none; }
+      .x-app-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+      .x-app-actions .btn { cursor: pointer; }
+      .x-app-actions .btn[aria-pressed="true"] { background: var(--fill-primary); color: var(--text-primary-on); }
+
+      /* Motion: soft fade-ins and glows, only for readers who welcome motion */
+      @media (prefers-reduced-motion: no-preference) {
+        .x-cta, .x-social a, .x-submit { transition: box-shadow 0.4s var(--ease-out), border-color 0.4s var(--ease-out), color 0.4s var(--ease-out); }
+        .x-hero__center > *, .x-social { animation: x-fade 1.1s var(--ease-out) both; }
+        .x-hero__center > :nth-child(2) { animation-delay: 0.14s; }
+        .x-hero__center > :nth-child(3) { animation-delay: 0.28s; }
+        .x-social { animation-delay: 0.42s; }
+        .x-tile:hover > img:first-child { transform: scale(1.04); }
+        .x-js .x-reveal { opacity: 0; transform: translateY(14px); transition: opacity 0.9s var(--ease-out), transform 0.9s var(--ease-out); }
+        .x-js .x-reveal.is-in { opacity: 1; transform: none; }
+      }
+      @keyframes x-fade { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+    </style>
+  </head>
+  <body>
+    <div class="page" id="top">
+      <header class="nav glass" data-auto></header>
+      <main class="main">
+        <section class="x-hero" aria-labelledby="hero-title">
+          <img class="x-hero__img" src="lho-hero-podcast.jpg" alt="Friends recording a podcast poolside at sunset, a pool party behind them" width="1800" height="1005" />
+          <figure class="x-hero__logo">
+            <img src="IMG_4876-0b36cb1c789e.jpeg" alt="Let's Hang Out logo" width="1200" height="806" />
+          </figure>
+          <div class="x-hero__center">
+            <h1 class="x-word" id="hero-title"><span class="x-word__lets">Let's</span><span class="x-word__big">Hang Out</span></h1>
+            <p class="x-hero__tag">The <em>members-only</em> hang.</p>
+            <div class="x-hero__ctas">
+              <a class="x-cta" href="#apply">Request access</a>
+              <a class="x-cta x-cta--yt" href="https://www.youtube.com/@letshangout_sa?sub_confirmation=1" target="_blank" rel="noopener">Subscribe</a>
+            </div>
+          </div>
+          <div class="x-social" aria-label="Follow Let's Hang Out">
+            <a href="https://kick.com/letshangout" target="_blank" rel="noopener" aria-label="Watch live on Kick: letshangout"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="x-solid" d="M4 3h5v5h2V6h2V3h5v6h-2v2h-2v2h2v2h2v6h-5v-3h-2v-2h-2v5H4z" /></svg></a>
+            <a href="https://www.youtube.com/@letshangout_sa" target="_blank" rel="noopener" aria-label="YouTube: @letshangout_sa"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="4" /><path class="x-solid" d="M10 9.2 15 12l-5 2.8z" /></svg></a>
+            <a href="https://www.tiktok.com/@letshangoutsa" target="_blank" rel="noopener" aria-label="TikTok: @letshangoutsa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5" /><path d="M14 3c.5 2.6 2.3 4.2 5 4.4" /></svg></a>
+            <a href="https://instagram.com/letshangout" target="_blank" rel="noopener" aria-label="Instagram: @letshangout"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><circle class="x-solid" cx="17.5" cy="6.5" r="1.1" /></svg></a>
+            <a href="https://facebook.com/letshangoutsa" target="_blank" rel="noopener" aria-label="Facebook: letshangoutsa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 21v-7.5h3l.5-3.5h-3.5V8.2c0-1 .4-1.7 1.8-1.7H18V3.4c-.4-.1-1.5-.2-2.8-.2-2.7 0-4.4 1.6-4.4 4.6V10H8v3.5h2.8V21" /></svg></a>
+          </div>
+        </section>
+
+        <section class="section" id="feed" data-nav="Newsfeed">
+          <div class="head">
+            <p class="head__eyebrow">Newsfeed</p>
+            <h2>Latest from the <em>crew</em>.</h2>
+          </div>
+          <div class="x-feed">
+            <a class="x-post" href="#crew">
+              <img src="crew-1-feed.jpg" alt="Five friends on the beachfront promenade" width="560" height="700" loading="lazy" />
+              <span class="x-post__tag">THE CREW</span>
+              <span class="x-post__cap">Out with the crew</span>
+            </a>
+            <a class="x-post" href="#parties">
+              <img src="feed-party.jpg" alt="A big group of friends in a backyard pool" width="560" height="700" loading="lazy" />
+              <span class="x-post__tag">PVT PARTY</span>
+              <span class="x-post__cap">Pool day with the crew</span>
+            </a>
+            <a class="x-post" href="https://kick.com/letshangout" target="_blank" rel="noopener">
+              <img src="feed-streams.jpg" alt="Friends live streaming on a city street" width="560" height="700" loading="lazy" />
+              <span class="x-post__tag">LIVE ON KICK</span>
+              <span class="x-post__cap">Catch the next stream</span>
+            </a>
+            <a class="x-post" href="https://www.youtube.com/@letshangout_sa" target="_blank" rel="noopener">
+              <img src="feed-events.jpg" alt="A poolside sunset event with a DJ and a crowd" width="560" height="700" loading="lazy" />
+              <span class="x-post__tag">YOUTUBE</span>
+              <span class="x-post__cap">New videos every week</span>
+            </a>
+            <a class="x-post" href="https://www.tiktok.com/@letshangoutsa" target="_blank" rel="noopener">
+              <img src="feed-bts.jpg" alt="Four friends posing by a pool" width="560" height="700" loading="lazy" />
+              <span class="x-post__tag">TIKTOK</span>
+              <span class="x-post__cap">Behind the scenes</span>
+            </a>
+          </div>
+        </section>
+
+        <section class="section" id="crew" data-nav="The Crew">
+          <div class="head">
+            <p class="head__eyebrow">The Crew</p>
+            <h2>Five friends, one <em>crew</em>.</h2>
+          </div>
+          <ul class="x-crew" aria-label="Crew photos">
+            <li><img src="crew-1-web.jpg" alt="The five friends on the beachfront promenade, ocean behind" width="1200" height="1024" loading="lazy" /></li>
+            <li><img src="crew-2-web.jpg" alt="The five friends with their arms around each other on the promenade" width="1200" height="1024" loading="lazy" /></li>
+            <li><img src="crew-3-web.jpg" alt="The five friends on the beachfront" width="1200" height="1024" loading="lazy" /></li>
+          </ul>
+        </section>
+
+        <section class="section" id="what" data-nav="What we do">
+          <div class="head">
+            <p class="head__eyebrow">What we do</p>
+            <h2>Sun, sea, <em>good company</em>.</h2>
+          </div>
+          <div class="x-tiles">
+            <article class="x-tile">
+              <img src="crew-2-web.jpg" alt="The crew with their arms around each other on the beachfront promenade" width="1200" height="1024" loading="lazy" />
+              <h3><a class="x-tile__go" href="#apply">Outdoor</a></h3>
+            </article>
+            <article class="x-tile">
+              <img src="lho-indoor-web.jpg" alt="Friends playing cards and games in a lounge at night" width="1100" height="614" loading="lazy" />
+              <h3><a class="x-tile__go" href="#apply">Indoor</a></h3>
+            </article>
+            <article class="x-tile x-tile--wide" id="parties">
+              <img src="IMG_5175-7cf69bd5abe1.jpeg" alt="A big group of friends in a backyard pool" width="900" height="1349" loading="lazy" />
+              <img class="x-tile__thumb" src="lho-5174-thumb.jpg" alt="Four friends posing by a pool" width="360" height="480" loading="lazy" />
+              <h3><a class="x-tile__go" href="#apply">PVT Parties</a></h3>
+            </article>
+            <article class="x-tile">
+              <img src="lho-streams-web.jpg" alt="Friends live streaming on a city street" width="1100" height="614" loading="lazy" />
+              <h3><a class="x-tile__go" href="#streams">Streams</a></h3>
+              <div class="x-tile__btns">
+                <a href="https://kick.com/letshangout" target="_blank" rel="noopener" aria-label="Watch live on Kick"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="x-solid" d="M4 3h5v5h2V6h2V3h5v6h-2v2h-2v2h2v2h2v6h-5v-3h-2v-2h-2v5H4z" /></svg></a>
+                <a href="https://www.youtube.com/@letshangout_sa" target="_blank" rel="noopener" aria-label="Watch on YouTube"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="4" /><path class="x-solid" d="M10 9.2 15 12l-5 2.8z" /></svg></a>
+              </div>
+            </article>
+            <article class="x-tile">
+              <img src="lho-events-web.jpg" alt="A poolside sunset event with a DJ and a crowd" width="1100" height="614" loading="lazy" />
+              <h3><a class="x-tile__go" href="#events">Events</a></h3>
+            </article>
+          </div>
+        </section>
+
+        <section class="section" id="events" data-nav="Events">
+          <div class="head">
+            <p class="head__eyebrow">Members first</p>
+            <h2>Upcoming</h2>
+          </div>
+          <ul class="x-events">
+            <li><b>Coming soon</b><span>Date TBA</span></li>
+            <li><b>Coming soon</b><span>Date TBA</span></li>
+            <li><b>Coming soon</b><span>Date TBA</span></li>
+          </ul>
+          <div class="links"><a class="btn" href="#apply">Apply to hear first</a></div>
+        </section>
+
+        <section class="section" id="streams" data-nav="Streams">
+          <div class="x-yt">
+            <h2>Subscribe on YouTube</h2>
+            <a class="x-yt__btn" href="https://www.youtube.com/@letshangout_sa?sub_confirmation=1" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7.5v9l7.5-4.5z" /></svg>Subscribe</a>
+          </div>
+        </section>
+
+        <section class="section" id="apply" data-nav="Apply">
+          <div class="head">
+            <p class="head__eyebrow">Members only</p>
+            <h2>Join the <em>crew</em>.</h2>
+          </div>
+
+          <div class="x-acc">
+            <details>
+              <summary>About</summary>
+              <p class="x-acc__tag">Casual hangs · Real connections · The best to come out of SA</p>
+              <ul class="x-lines">
+                <li><b>Members-only crew</b> in Umhlanga</li>
+                <li>Hangs, nights out, streams, house parties, private events</li>
+                <li><b>Every member is vetted</b>, so the group stays safe</li>
+                <li>Run by Lindokuhle Manzini</li>
+              </ul>
+            </details>
+            <details>
+              <summary>How it works</summary>
+              <ol class="x-lines">
+                <li><span><b>Apply</b> with the form below</span></li>
+                <li><span><b>We check</b> your ID, profession and where you're from</span></li>
+                <li><span><b>You're in:</b> added to the group, invites and venues shared</span></li>
+              </ol>
+            </details>
+            <details>
+              <summary>House rules</summary>
+              <ol class="x-lines">
+                <li><span><b>Respect everyone</b>, every hangout</span></li>
+                <li><span><b>No harassment</b>, in person or online</span></li>
+                <li><span><b>Look out for each other:</b> arrive and leave together</span></li>
+                <li><span><b>Ask before posting</b> people online</span></li>
+              </ol>
+            </details>
+          </div>
+
+          <div id="owner-panel" hidden>
+            <div class="aside" style="margin-bottom: 24px">
+              <h3>Applications <span class="pill" id="app-count">0</span></h3>
+              <p class="fineprint">Only you, the organiser, can see this list.</p>
+            </div>
+            <div class="cards" id="app-list"></div>
+            <p class="x-msg" id="owner-msg" role="status"></p>
+          </div>
+
+          <div class="x-join" id="join">
+          <button type="button" class="x-join__toggle" id="join-toggle" aria-expanded="false" aria-controls="join-body"><span>Request access</span><span class="x-join__icon" aria-hidden="true">+</span></button>
+          <div class="x-join__body" id="join-body" hidden>
+          <p class="fineprint">Only the organiser sees your application. Fields marked optional can be left blank.</p>
+
+          <div class="x-thanks" id="thanks" hidden tabindex="-1">
+            <p>Thanks! We'll be in touch once you're vetted.</p>
+          </div>
+
+          <div class="x-form" id="apply-form">
+            <fieldset>
+              <legend>About you</legend>
+              <div class="x-grid">
+                <div class="x-field x-field--wide"><label for="f-name">Full name</label><input id="f-name" autocomplete="name" required /></div>
+                <div class="x-field"><label for="f-phone">Phone number</label><input id="f-phone" type="tel" autocomplete="tel" required /></div>
+                <div class="x-field"><label for="f-email">Email</label><input id="f-email" type="email" autocomplete="email" required /></div>
+                <div class="x-field"><label for="f-prof">Profession / occupation</label><input id="f-prof" autocomplete="organization-title" required /></div>
+                <div class="x-field"><label for="f-area">Where you're from <small>City or area</small></label><input id="f-area" required /></div>
+                <div class="x-field"><label for="f-id">ID or passport number</label><input id="f-id" required /></div>
+                <div class="x-field"><label for="f-social">Instagram or Facebook <small>Optional</small></label><input id="f-social" /></div>
+                <div class="x-field x-field--wide"><label for="f-heard">How did you hear about us?</label><input id="f-heard" required /></div>
+              </div>
+            </fieldset>
+            <fieldset>
+              <legend>Emergency contact</legend>
+              <div class="x-grid">
+                <div class="x-field"><label for="f-ename">Name</label><input id="f-ename" required /></div>
+                <div class="x-field"><label for="f-ephone">Number</label><input id="f-ephone" type="tel" required /></div>
+              </div>
+            </fieldset>
+            <fieldset>
+              <legend>Indemnity</legend>
+              <div class="x-checks">
+                <label class="x-check"><input type="checkbox" id="c-vetting" /><span>I agree to be vetted, including checks on my identity, profession and where I'm from.</span></label>
+                <label class="x-check"><input type="checkbox" id="c-risk" /><span>I take part in Let's Hang Out activities at my own risk and won't hold the organisers liable for injury, loss or damage.</span></label>
+                <label class="x-check"><input type="checkbox" id="c-rules" /><span>I'll respect other members and follow the group's rules.</span></label>
+                <label class="x-check"><input type="checkbox" id="c-popia" /><span>My details are true, and I consent to them being stored and used only for vetting and safety (POPIA).</span></label>
+              </div>
+              <div class="x-grid">
+                <div class="x-field"><label for="f-sign">Signature <small>Type your full name</small></label><input id="f-sign" required /></div>
+                <div class="x-field"><label for="f-date">Date</label><input id="f-date" type="date" required /></div>
+              </div>
+            </fieldset>
+            <div class="x-submit-row">
+              <button type="button" class="x-submit" id="submit">Submit application</button>
+              <p class="x-msg" id="form-msg" role="status" aria-live="polite"></p>
+            </div>
+          </div>
+          </div>
+          </div>
+        </section>
+
+        <section class="section" id="merch" data-nav="Merch">
+          <div class="head">
+            <p class="head__eyebrow">Dropping soon</p>
+            <h2>Merch &amp; <em>partners</em></h2>
+          </div>
+          <div class="x-merch">
+            <div><h3>Merch</h3><p class="x-label">Soon</p></div>
+            <div><h3>Partner</h3><p class="x-label">Your logo</p></div>
+            <div><h3>Partner</h3><p class="x-label">Your logo</p></div>
+          </div>
+          <p class="fineprint">Brands: partner with us on <a class="link" href="https://instagram.com/letshangout" target="_blank" rel="noopener">Instagram</a> or <a class="link" href="https://facebook.com/letshangoutsa" target="_blank" rel="noopener">Facebook</a>.</p>
+        </section>
+
+        <section class="section" id="follow">
+          <div class="head">
+            <h2>Follow <em>us</em></h2>
+          </div>
+          <div class="x-follow">
+            <a href="https://kick.com/letshangout" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="x-solid" d="M4 3h5v5h2V6h2V3h5v6h-2v2h-2v2h2v2h2v6h-5v-3h-2v-2h-2v5H4z" /></svg>Kick</a>
+            <a href="https://www.youtube.com/@letshangout_sa" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="4" /><path class="x-solid" d="M10 9.2 15 12l-5 2.8z" /></svg>YouTube</a>
+            <a href="https://www.tiktok.com/@letshangoutsa" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5" /><path d="M14 3c.5 2.6 2.3 4.2 5 4.4" /></svg>TikTok</a>
+            <a href="https://instagram.com/letshangout" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><circle class="x-solid" cx="17.5" cy="6.5" r="1.1" /></svg>Instagram</a>
+            <a href="https://facebook.com/letshangoutsa" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 21v-7.5h3l.5-3.5h-3.5V8.2c0-1 .4-1.7 1.8-1.7H18V3.4c-.4-.1-1.5-.2-2.8-.2-2.7 0-4.4 1.6-4.4 4.6V10H8v3.5h2.8V21" /></svg>Facebook</a>
+          </div>
+        </section>
+      </main>
+      <footer class="foot">
+        <p>Let's Hang Out, South Africa · <a class="link" href="https://kick.com/letshangout" target="_blank" rel="noopener">Kick letshangout</a> · <a class="link" href="https://www.youtube.com/@letshangout_sa" target="_blank" rel="noopener">YouTube @letshangout_sa</a> · <a class="link" href="https://www.tiktok.com/@letshangoutsa" target="_blank" rel="noopener">TikTok @letshangoutsa</a> · <a class="link" href="https://instagram.com/letshangout" target="_blank" rel="noopener">Instagram @letshangout</a> · <a class="link" href="https://facebook.com/letshangoutsa" target="_blank" rel="noopener">Facebook letshangoutsa</a></p>
+        <nav aria-label="Back to sections" data-auto></nav>
+        <a class="badge" href="https://hark.com/" target="_blank" rel="noopener"
+          ><span class="hark-mark"></span><span>built by hark</span></a
+        >
+      </footer>
     </div>
+    <script src="hark.js"></script>
+    <script>
+      (function () {
+        var $ = function (id) { return document.getElementById(id); };
+        var form = $("apply-form"), msg = $("form-msg"), btn = $("submit");
+        var d = new Date();
+        $("f-date").value = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+        var appId = "app-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 10);
+        var hasApp = !!(window.Hark && window.Hark.app);
 
-    <section class="panel active" id="panel-vote" role="tabpanel" aria-labelledby="tab-vote">
-      <div class="card">
-        <h2>Drop your hangout idea</h2>
-        <p class="lead">Don't just toss a suggestion in a box. Tell us what you want us to do next — and why it would slap.</p>
-        <form id="idea-form">
-          <div class="hp" aria-hidden="true">
-            <label>Leave this empty <input type="text" name="website" tabindex="-1" autocomplete="off" /></label>
-          </div>
-          <div class="row two">
-            <div>
-              <label for="idea-name">Your name or nickname</label>
-              <input id="idea-name" name="display_name" maxlength="60" required autocomplete="nickname" placeholder="e.g. Zee" />
-            </div>
-            <div>
-              <label for="idea-text">The idea</label>
-              <input id="idea-text" name="idea" maxlength="280" required placeholder="e.g. Spin the bottle at the lounge" />
-            </div>
-          </div>
-          <span class="why-note">Why is required — that's the whole point</span>
-          <label for="idea-reason">Why should we do this?</label>
-          <textarea id="idea-reason" name="reason" maxlength="500" required minlength="4" placeholder="Why would this go off? Keep it real."></textarea>
-          <button class="btn btn-ig" type="submit" id="idea-submit">Drop this idea</button>
-        </form>
-      </div>
-
-      <div class="toolbar">
-        <h2>The board</h2>
-        <div class="sort" role="group" aria-label="Sort ideas">
-          <button type="button" id="sort-votes" aria-pressed="true">Top score</button>
-          <button type="button" id="sort-new" aria-pressed="false">Newest</button>
-        </div>
-      </div>
-      <div id="ideas"></div>
-    </section>
-
-    <section class="panel" id="panel-upcoming" role="tabpanel" aria-labelledby="tab-upcoming" hidden>
-      <div class="card">
-        <h2>Upcoming hangouts</h2>
-        <p class="lead">Here's what's on. Times are Johannesburg time.</p>
-      </div>
-      <div id="events" class="event-list"></div>
-    </section>
-
-    <section class="panel" id="panel-pullup" role="tabpanel" aria-labelledby="tab-pullup" hidden>
-      <div class="card hangout" id="hangout-card">
-        <p class="kicker">Next hangout</p>
-        <h2 id="hangout-title">Nothing locked in just yet</h2>
-        <p class="lead" id="hangout-copy">The next session isn't up on the board, but you can still count yourself in. We'll shout when it's on.</p>
-        <div id="hangout-meta"></div>
-      </div>
-
-      <div class="card">
-        <h2>I'm pulling up</h2>
-        <p class="lead">Leave your details so we know you're coming. Keep it simple — name, WhatsApp, and how many people you're rolling with.</p>
-        <form id="pullup-form">
-          <input type="hidden" name="event_id" id="pu-event-id" value="" />
-          <div class="hp" aria-hidden="true">
-            <label>Leave this empty <input type="text" name="website" tabindex="-1" autocomplete="off" /></label>
-          </div>
-          <div class="row two">
-            <div>
-              <label for="pu-name">Your name</label>
-              <input id="pu-name" name="display_name" maxlength="60" required autocomplete="name" placeholder="Name or nickname" />
-            </div>
-            <div>
-              <label for="pu-phone">WhatsApp / cell</label>
-              <input id="pu-phone" name="phone" maxlength="20" required inputmode="tel" autocomplete="tel" placeholder="e.g. 082 000 0000" />
-            </div>
-          </div>
-          <div class="row two">
-            <div>
-              <label for="pu-guests">How many people are you bringing?</label>
-              <input id="pu-guests" name="guests_bringing" type="number" min="0" max="20" step="1" value="0" required />
-              <p class="hint">0 means it's just you. Add your crew on top of that.</p>
-            </div>
-            <div>
-              <label for="pu-handle">Instagram or TikTok <span style="font-weight:400;color:var(--muted)">(optional)</span></label>
-              <input id="pu-handle" name="handle" maxlength="60" autocomplete="off" placeholder="@yourhandle" />
-            </div>
-          </div>
-          <label for="pu-note">Anything we should know? <span style="font-weight:400;color:var(--muted)">(optional)</span></label>
-          <textarea id="pu-note" name="note" maxlength="300" placeholder="Allergies, plus-one names, you'll be late... whatever."></textarea>
-          <button class="btn btn-wa" type="submit" id="pullup-submit">I'm pulling up 🖤</button>
-        </form>
-      </div>
-    </section>
-
-    <footer>
-      Life happens. Memories are made. People come together.<br />
-      <a href="https://www.youtube.com/@LetsHangout_sa" target="_blank" rel="noopener">YouTube @LetsHangout_sa</a>
-    </footer>
-  </div>
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
-
-  <script>
-    (function () {
-      const SUPABASE_URL = "https://xmoinnxegwmiendnwnlh.supabase.co";
-      const SUPABASE_KEY = "sb_publishable_7tLu9rXA2Bi6aNdcL8auyg_q7QZO55w";
-      const VOTER_KEY = "lho_voter_id";
-      const VOTED_KEY = "lho_voted_choices";
-      const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-
-      const TZ = "Africa/Johannesburg";
-      const state = {
-        sort: "votes",
-        voted: {},
-        voterId: null,
-        suggestions: [],
-        events: [],
-        selectedEventId: null,
-        settings: null,
-      };
-
-      function voterId() {
-        let id = localStorage.getItem(VOTER_KEY);
-        if (!id || !/^[A-Za-z0-9_-]{8,80}$/.test(id)) {
-          id = (crypto.randomUUID && crypto.randomUUID().replace(/-/g, "")) ||
-            (Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2) + Date.now().toString(36));
-          localStorage.setItem(VOTER_KEY, id);
+        function say(el, text, isError) { el.textContent = text; el.classList.toggle("is-error", !!isError); }
+        function errorText(err) {
+          var c = err && err.code;
+          if (c === "sign_in") return "Please sign in to Hark to apply.";
+          if (c === "not_viewer") return "This page can't take applications from you right now.";
+          if (c === "rate_limited") return "Lots of applications just now. Please try again in a moment.";
+          if (c === "daily_limit") return "This page has reached its limit for today.";
+          if (c === "timeout") return "That took too long. Please try again.";
+          return "Something went wrong. Please try again.";
         }
-        return id;
-      }
 
-      function loadVoted() {
-        try {
-          const raw = JSON.parse(localStorage.getItem(VOTED_KEY) || "{}");
-          state.voted = (raw && typeof raw === "object" && !Array.isArray(raw)) ? raw : {};
-        } catch (e) {
-          state.voted = {};
-        }
-      }
-
-      function saveVoted() {
-        localStorage.setItem(VOTED_KEY, JSON.stringify(state.voted));
-      }
-
-      function netScore(row) {
-        if (typeof row.net_score === "number") return row.net_score;
-        return (row.votes_in || 0) - (row.votes_out || 0);
-      }
-
-      function toast(msg, kind) {
-        const el = document.getElementById("toast");
-        el.textContent = msg;
-        el.className = "toast show " + (kind || "");
-        clearTimeout(toast._t);
-        toast._t = setTimeout(function () { el.classList.remove("show"); }, 3200);
-      }
-
-      function escapeText(value) {
-        return String(value == null ? "" : value);
-      }
-
-      function timeAgo(iso) {
-        const t = new Date(iso).getTime();
-        if (!t) return "";
-        const s = Math.max(0, Math.round((Date.now() - t) / 1000));
-        if (s < 60) return "just now";
-        if (s < 3600) return Math.floor(s / 60) + "m ago";
-        if (s < 86400) return Math.floor(s / 3600) + "h ago";
-        if (s < 604800) return Math.floor(s / 86400) + "d ago";
-        return new Date(iso).toLocaleDateString();
-      }
-
-      function parseHash() {
-        const raw = (location.hash || "#vote").replace(/^#/, "");
-        const parts = raw.split("?");
-        const tabPart = parts[0] || "vote";
-        const params = new URLSearchParams(parts[1] || "");
-        let tab = "vote";
-        if (tabPart === "upcoming") tab = "upcoming";
-        else if (tabPart === "pullup") tab = "pullup";
-        return { tab: tab, eventId: params.get("event") };
-      }
-
-      function setHash(tab, eventId) {
-        let hash = "#" + tab;
-        if (tab === "pullup" && eventId) hash += "?event=" + encodeURIComponent(eventId);
-        if (location.hash !== hash) history.replaceState(null, "", hash);
-      }
-
-      function startOfTodayJhb() {
-        const parts = new Intl.DateTimeFormat("en-CA", {
-          timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit"
-        }).format(new Date());
-        return new Date(parts + "T00:00:00+02:00");
-      }
-
-      function formatWhen(iso) {
-        const d = new Date(iso);
-        if (isNaN(d.getTime())) return "";
-        const day = new Intl.DateTimeFormat("en-GB", {
-          timeZone: TZ, weekday: "long", day: "numeric", month: "short", year: "numeric"
-        }).format(d);
-        const time = new Intl.DateTimeFormat("en-GB", {
-          timeZone: TZ, hour: "numeric", minute: "2-digit", hour12: true
-        }).format(d);
-        return day + " · " + time.replace(/ /g, "").toLowerCase() + " SAST";
-      }
-
-      function upcomingEvents() {
-        const start = startOfTodayJhb().getTime();
-        return state.events
-          .filter(function (e) { return e.starts_at && new Date(e.starts_at).getTime() >= start; })
-          .sort(function (a, b) { return new Date(a.starts_at) - new Date(b.starts_at); });
-      }
-
-      function findEvent(id) {
-        if (!id) return null;
-        for (let i = 0; i < state.events.length; i++) {
-          if (state.events[i].id === id) return state.events[i];
-        }
-        return null;
-      }
-
-      function switchTab(name, eventId) {
-        if (name !== "vote" && name !== "upcoming" && name !== "pullup") name = "vote";
-        if (name === "pullup" && eventId) state.selectedEventId = eventId;
-        ["vote", "upcoming", "pullup"].forEach(function (t) {
-          const on = t === name;
-          const panel = document.getElementById("panel-" + t);
-          const tab = document.getElementById("tab-" + t);
-          panel.classList.toggle("active", on);
-          panel.hidden = !on;
-          tab.setAttribute("aria-selected", on ? "true" : "false");
-        });
-        setHash(name, name === "pullup" ? (eventId || state.selectedEventId) : null);
-        if (name === "pullup") renderHangoutCard();
-      }
-
-      function renderIdeas() {
-        const root = document.getElementById("ideas");
-        root.innerHTML = "";
-        const rows = state.suggestions.slice();
-        if (state.sort === "votes") {
-          rows.sort(function (a, b) {
-            return (netScore(b) - netScore(a)) || ((b.votes_in || 0) - (a.votes_in || 0)) || (new Date(b.created_at) - new Date(a.created_at));
+        var labels = { pending: "Pending", approved: "Approved", declined: "Declined" };
+        function drawOwner(data) {
+          if (!data || !data.isOwner) { $("owner-panel").hidden = true; return; }
+          $("owner-panel").hidden = false;
+          var list = $("app-list"); list.innerHTML = "";
+          var apps = data.applications || [];
+          $("app-count").textContent = String(apps.length);
+          if (!apps.length) {
+            var empty = document.createElement("p"); empty.className = "fineprint"; empty.textContent = "No applications yet.";
+            list.appendChild(empty); return;
+          }
+          apps.forEach(function (a) {
+            var card = document.createElement("div");
+            var h = document.createElement("h3"); h.textContent = a.full_name + " ";
+            var chip = document.createElement("span"); chip.className = a.status === "approved" ? "chip chip--solid" : "chip";
+            chip.textContent = labels[a.status] || a.status; h.appendChild(chip); card.appendChild(h);
+            var ul = document.createElement("ul");
+            [["Phone", a.phone], ["Email", a.email], ["Profession", a.profession], ["From", a.home_area],
+             ["ID / passport", a.id_number], ["Social", a.social || "None given"], ["Heard via", a.heard_from],
+             ["Emergency", a.emergency_name + ", " + a.emergency_phone], ["Signed", a.signature + " on " + a.signed_date]
+            ].forEach(function (r) {
+              var li = document.createElement("li");
+              var b = document.createElement("b"); b.textContent = r[0] + ": ";
+              li.appendChild(b); li.appendChild(document.createTextNode(r[1] || "")); ul.appendChild(li);
+            });
+            card.appendChild(ul);
+            var row = document.createElement("div"); row.className = "x-app-actions";
+            ["approved", "declined", "pending"].forEach(function (s) {
+              var b = document.createElement("button"); b.type = "button"; b.className = "btn";
+              b.textContent = s === "pending" ? "Mark pending" : s === "approved" ? "Approve" : "Decline";
+              b.setAttribute("aria-pressed", a.status === s ? "true" : "false");
+              b.addEventListener("click", function () {
+                row.querySelectorAll("button").forEach(function (x) { x.disabled = true; });
+                window.Hark.app.run("set_status", { id: a.id, status: s }).then(function (res) {
+                  if (res.outcome === "refused") say($("owner-msg"), res.refusal, true);
+                  else say($("owner-msg"), "");
+                  if (res.data) drawOwner(res.data); else reload();
+                }).catch(function (err) { say($("owner-msg"), errorText(err), true); reload(); });
+              });
+              row.appendChild(b);
+            });
+            card.appendChild(row);
+            list.appendChild(card);
           });
+        }
+        function reload() {
+          if (!hasApp) return;
+          window.Hark.app.load().then(function (res) { if (res && res.data) drawOwner(res.data); }).catch(function () {});
+        }
+
+        if (!hasApp) {
+          btn.disabled = true;
+          say(msg, "Open this page in Hark to send your application.");
         } else {
-          rows.sort(function (a, b) { return new Date(b.created_at) - new Date(a.created_at); });
+          reload();
         }
-        if (!rows.length) {
-          const empty = document.createElement("div");
-          empty.className = "card empty";
-          empty.textContent = "Board's still empty. Be first — drop an idea and tell us why.";
-          root.appendChild(empty);
-          return;
-        }
-        rows.forEach(function (row) {
-          const card = document.createElement("article");
-          card.className = "card idea";
-          const body = document.createElement("div");
-          const h3 = document.createElement("h3");
-          h3.textContent = escapeText(row.idea);
-          const reason = document.createElement("p");
-          reason.className = "reason";
-          reason.textContent = escapeText(row.reason);
-          const meta = document.createElement("p");
-          meta.className = "meta";
-          meta.textContent = "from " + escapeText(row.display_name) + " · " + timeAgo(row.created_at);
-          const ins = row.votes_in || 0;
-          const outs = row.votes_out || 0;
-          const tally = document.createElement("p");
-          tally.className = "tally";
-          const inEl = document.createElement("span");
-          inEl.className = "in";
-          inEl.textContent = ins + " in";
-          const sep = document.createTextNode(", ");
-          const outEl = document.createElement("span");
-          outEl.className = "out";
-          outEl.textContent = outs + " out";
-          tally.append(inEl, sep, outEl);
-          body.append(h3, reason, meta, tally);
 
-          const choice = state.voted[row.id] === "in" || state.voted[row.id] === "out" ? state.voted[row.id] : null;
-          const locked = !!choice;
-          const actions = document.createElement("div");
-          actions.className = "vote-actions";
-          ["in", "out"].forEach(function (kind) {
-            const btn = document.createElement("button");
-            btn.type = "button";
-            btn.className = "vote-btn " + kind + (choice === kind ? " mine" : "");
-            btn.disabled = locked;
-            btn.textContent = kind === "in" ? "In" : "Out";
-            if (!locked) {
-              btn.addEventListener("click", function () { voteFor(row.id, kind); });
-            }
-            actions.appendChild(btn);
+        function val(id) { return $(id).value.trim(); }
+        btn.addEventListener("click", function () {
+          if (!hasApp) return;
+          var missing = Array.prototype.find.call(form.querySelectorAll("input[required]"), function (i) { return !i.value.trim(); });
+          if (missing) { say(msg, "Please fill in every field (only the social handle is optional).", true); missing.focus(); return; }
+          if (!/^\S+@\S+\.\S+$/.test(val("f-email"))) { say(msg, "Please check your email address.", true); $("f-email").focus(); return; }
+          var boxes = ["c-vetting", "c-risk", "c-rules", "c-popia"];
+          if (boxes.some(function (b) { return !$(b).checked; })) { say(msg, "Please tick all four indemnity boxes.", true); return; }
+          btn.disabled = true; say(msg, "Sending…");
+          window.Hark.app.run("submit_application", {
+            id: appId, full_name: val("f-name"), phone: val("f-phone"), email: val("f-email"),
+            profession: val("f-prof"), home_area: val("f-area"), id_number: val("f-id"), social: val("f-social"),
+            heard_from: val("f-heard"), emergency_name: val("f-ename"), emergency_phone: val("f-ephone"),
+            agree_vetting: true, agree_risk: true, agree_rules: true, agree_popia: true,
+            signature: val("f-sign"), signed_date: val("f-date")
+          }).then(function (res) {
+            if (res.outcome === "refused") { say(msg, res.refusal, true); btn.disabled = false; return; }
+            form.hidden = true; $("thanks").hidden = false; $("thanks").focus();
+            if (res.data) drawOwner(res.data);
+          }).catch(function (err) {
+            say(msg, errorText(err), true); btn.disabled = false; reload();
           });
-          if (locked) {
-            const status = document.createElement("div");
-            status.className = "vote-status";
-            status.textContent = "You voted " + choice;
-            actions.appendChild(status);
-          }
-          card.append(body, actions);
-          root.appendChild(card);
         });
-      }
-
-      async function loadSuggestions() {
-        const { data, error } = await db
-          .from("lho_suggestions")
-          .select("id, display_name, idea, reason, votes_in, votes_out, net_score, created_at")
-          .order("net_score", { ascending: false })
-          .order("votes_in", { ascending: false })
-          .order("created_at", { ascending: false });
-        if (error) {
-          toast("Couldn't load the board. Try refresh.", "err");
-          return;
-        }
-        state.suggestions = data || [];
-        renderIdeas();
-      }
-
-      function renderEvents() {
-        const root = document.getElementById("events");
-        root.innerHTML = "";
-        const rows = upcomingEvents();
-        if (!rows.length) {
-          const empty = document.createElement("div");
-          empty.className = "card empty";
-          empty.textContent = "Nothing locked in just yet. When the next hangout is on, it'll show up here.";
-          root.appendChild(empty);
-          return;
-        }
-        rows.forEach(function (row) {
-          const card = document.createElement("article");
-          card.className = "card event-card";
-          const h3 = document.createElement("h3");
-          h3.textContent = escapeText(row.title);
-          const when = document.createElement("p");
-          when.className = "event-when";
-          when.textContent = formatWhen(row.starts_at);
-          const place = document.createElement("p");
-          place.className = "event-place";
-          place.textContent = row.place ? escapeText(row.place) : "Place still to be announced";
-          const link = document.createElement("a");
-          link.className = "pull-link";
-          link.href = "#pullup?event=" + encodeURIComponent(row.id);
-          link.textContent = "Pull up to this one";
-          link.addEventListener("click", function (ev) {
-            ev.preventDefault();
-            switchTab("pullup", row.id);
-          });
-          card.append(h3, when, place, link);
-          root.appendChild(card);
+        form.addEventListener("keydown", function (e) {
+          if (e.key === "Enter" && e.target.tagName === "INPUT" && e.target.type !== "checkbox") { e.preventDefault(); btn.click(); }
         });
-      }
-
-      function renderHangoutCard() {
-        const title = document.getElementById("hangout-title");
-        const copy = document.getElementById("hangout-copy");
-        const meta = document.getElementById("hangout-meta");
-        const hidden = document.getElementById("pu-event-id");
-        meta.innerHTML = "";
-        const upcoming = upcomingEvents();
-        let ev = findEvent(state.selectedEventId);
-        if (!ev && upcoming.length) ev = upcoming[0];
-        if (ev) {
-          state.selectedEventId = ev.id;
-          hidden.value = ev.id;
-          title.textContent = ev.title;
-          copy.textContent = "You're confirming you'll pull up for this one.";
-          const when = document.createElement("span");
-          when.className = "pill";
-          when.textContent = formatWhen(ev.starts_at);
-          meta.appendChild(when);
-          if (ev.place) {
-            const p = document.createElement("span");
-            p.className = "pill";
-            p.textContent = ev.place;
-            meta.appendChild(p);
-          }
-          return;
-        }
-        hidden.value = "";
-        const data = state.settings || {};
-        const has = !!(data.next_title || data.next_date || data.next_place);
-        if (!has) {
-          title.textContent = "Nothing locked in just yet";
-          copy.textContent = "The next session isn't up on the board, but you can still count yourself in. We'll shout when it's on.";
-          return;
-        }
-        title.textContent = data.next_title || "Next hangout";
-        copy.textContent = "You're confirming you'll pull up for this one.";
-        if (data.next_date) {
-          const p = document.createElement("span");
-          p.className = "pill";
-          p.textContent = data.next_date;
-          meta.appendChild(p);
-        }
-        if (data.next_place) {
-          const p = document.createElement("span");
-          p.className = "pill";
-          p.textContent = data.next_place;
-          meta.appendChild(p);
-        }
-      }
-
-      async function loadEvents() {
-        const { data, error } = await db
-          .from("lho_events")
-          .select("id, title, starts_at, place")
-          .order("starts_at", { ascending: true });
-        if (error) {
-          toast("Couldn't load upcoming hangouts. Try refresh.", "err");
-          return;
-        }
-        state.events = data || [];
-        renderEvents();
-        renderHangoutCard();
-      }
-
-      async function loadHangout() {
-        const { data, error } = await db
-          .from("lho_settings")
-          .select("next_title, next_date, next_place")
-          .eq("id", 1)
-          .maybeSingle();
-        if (!error) state.settings = data || null;
-        renderHangoutCard();
-      }
-
-      async function voteFor(id, choice) {
-        if (choice !== "in" && choice !== "out") return;
-        if (state.voted[id] === "in" || state.voted[id] === "out") return;
-        const { error } = await db.from("lho_votes").insert({
-          suggestion_id: id,
-          voter_id: state.voterId,
-          choice: choice,
+      })();
+    </script>
+    <script>
+      (function () {
+        var toggle = document.getElementById("join-toggle"), body = document.getElementById("join-body"), join = document.getElementById("join");
+        function setOpen(open) { body.hidden = !open; toggle.setAttribute("aria-expanded", open ? "true" : "false"); }
+        toggle.addEventListener("click", function () { setOpen(body.hidden); });
+        document.addEventListener("click", function (e) {
+          var a = e.target.closest && e.target.closest('a[href="#apply"]');
+          if (!a) return;
+          e.preventDefault();
+          setOpen(true);
+          if (history.replaceState) history.replaceState(null, "", "#apply");
+          var smooth = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+          join.scrollIntoView({ behavior: smooth ? "smooth" : "auto", block: "start" });
         });
-        if (error) {
-          if ((error.message || "").toLowerCase().includes("duplicate") || error.code === "23505" || (error.message || "").includes("votes_locked") || (error.message || "").includes("votes are locked")) {
-            toast("That vote is locked. One vote per idea, no switching.", "ok");
-            loadSuggestions();
-            return;
-          }
-          toast("Eish, that vote didn't land. Try again now-now.", "err");
-          return;
-        }
-        state.voted[id] = choice;
-        saveVoted();
-        toast(choice === "in" ? "You voted in. It's locked in." : "You voted out. It's locked in.", "ok");
-        loadSuggestions();
-      }
-
-      function honeypotFilled(form) {
-        const trap = form.elements.website;
-        return trap && String(trap.value || "").trim().length > 0;
-      }
-
-      document.getElementById("idea-form").addEventListener("submit", async function (e) {
-        e.preventDefault();
-        const form = e.target;
-        if (honeypotFilled(form)) return;
-        const display_name = form.display_name.value.trim();
-        const idea = form.idea.value.trim();
-        const reason = form.reason.value.trim();
-        if (reason.length < 4) {
-          toast("Give us a real why — a few words at least.", "err");
-          return;
-        }
-        const btn = document.getElementById("idea-submit");
-        btn.disabled = true;
-        const { error } = await db.from("lho_suggestions").insert({
-          display_name, idea, reason, submitter_id: state.voterId,
-        });
-        btn.disabled = false;
-        if (error) {
-          if ((error.message || "").includes("rate_limited")) {
-            toast("Easy there — you've dropped enough ideas for today.", "err");
-            return;
-          }
-          toast("Eish, that didn't go through. Try again now-now.", "err");
-          return;
-        }
-        form.reset();
-        toast("It's in! Let's see if the crew fw this.", "ok");
-        loadSuggestions();
-      });
-
-      document.getElementById("pullup-form").addEventListener("submit", async function (e) {
-        e.preventDefault();
-        const form = e.target;
-        if (honeypotFilled(form)) return;
-        const display_name = form.display_name.value.trim();
-        const phone = form.phone.value.trim();
-        const guests_bringing = Number(form.guests_bringing.value);
-        const handle = form.handle.value.trim() || null;
-        const note = form.note.value.trim() || null;
-        if (!/^[0-9+() ./-]{7,20}$/.test(phone)) {
-          toast("That number looks off. Use a WhatsApp or cell number.", "err");
-          return;
-        }
-        if (!Number.isInteger(guests_bringing) || guests_bringing < 0 || guests_bringing > 20) {
-          toast("Guests should be a number between 0 and 20.", "err");
-          return;
-        }
-        const btn = document.getElementById("pullup-submit");
-        btn.disabled = true;
-        const event_id = (form.event_id && form.event_id.value) || state.selectedEventId || null;
-        const payload = { display_name, phone, guests_bringing, handle, note, submitter_id: state.voterId };
-        if (event_id) payload.event_id = event_id;
-        const { error } = await db.from("lho_pullups").insert(payload);
-        btn.disabled = false;
-        if (error) {
-          if ((error.message || "").includes("rate_limited")) {
-            toast("You're already on the list plenty for today.", "err");
-            return;
-          }
-          toast("Eish, that didn't go through. Try again now-now.", "err");
-          return;
-        }
-        form.reset();
-        form.guests_bringing.value = "0";
-        renderHangoutCard();
-        toast("You're on the list. Pull up, let's hang out! 🖤", "ok");
-      });
-
-      document.querySelectorAll(".tabs [data-tab]").forEach(function (btn) {
-        btn.addEventListener("click", function () { switchTab(btn.dataset.tab); });
-      });
-      document.getElementById("sort-votes").addEventListener("click", function () {
-        state.sort = "votes";
-        this.setAttribute("aria-pressed", "true");
-        document.getElementById("sort-new").setAttribute("aria-pressed", "false");
-        renderIdeas();
-      });
-      document.getElementById("sort-new").addEventListener("click", function () {
-        state.sort = "new";
-        this.setAttribute("aria-pressed", "true");
-        document.getElementById("sort-votes").setAttribute("aria-pressed", "false");
-        renderIdeas();
-      });
-      window.addEventListener("hashchange", function () {
-        const now = parseHash();
-        switchTab(now.tab, now.eventId);
-      });
-
-      state.voterId = voterId();
-      loadVoted();
-      const start = parseHash();
-      if (start.eventId) state.selectedEventId = start.eventId;
-      switchTab(start.tab, start.eventId);
-      loadSuggestions();
-      loadEvents();
-      loadHangout();
-    })();
-  </script>
-</body>
+        if (location.hash === "#apply" || location.hash === "#join") { setOpen(true); join.scrollIntoView(); }
+      })();
+    </script>
+    <script>
+      (function () {
+        if (!("IntersectionObserver" in window) || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        var els = document.querySelectorAll(".section > *");
+        document.documentElement.classList.add("x-js");
+        var io = new IntersectionObserver(function (entries) {
+          entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("is-in"); io.unobserve(e.target); } });
+        }, { rootMargin: "0px 0px -8% 0px" });
+        Array.prototype.forEach.call(els, function (el) { el.classList.add("x-reveal"); io.observe(el); });
+      })();
+    </script>
+  </body>
 </html>
