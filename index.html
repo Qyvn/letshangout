@@ -188,6 +188,14 @@
       .x-yt h2 { font: 400 clamp(28px, 6vw, 56px)/0.98 var(--x-dis); color: var(--x-ink); }
       .x-yt__btns { display: flex; flex-wrap: wrap; gap: 12px; }
       @media (max-width: 599px) { .x-yt__btns { width: 100%; } .x-yt__btns a { width: 100%; } }
+      .x-yt--watch { flex-direction: column; align-items: stretch; }
+      .x-watch { display: grid; gap: 16px; grid-template-columns: 1fr; }
+      @media (min-width: 600px) { .x-watch { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+      .x-watch .x-post { scroll-snap-align: none; }
+      .x-watch .x-post:hover { transform: none; }
+      .x-watch__cap { position: absolute; z-index: 1; left: 0; right: 0; bottom: 0; display: grid; justify-items: start; gap: 14px; padding: 72px clamp(16px, 3vw, 24px) clamp(16px, 3vw, 24px); background: linear-gradient(180deg, rgb(6 48 58 / 0) 0%, rgb(6 48 58 / 0.72) 45%, rgb(6 48 58 / 0.94) 100%); }
+      .x-watch__cap h3 { font: 400 clamp(30px, 6vw, 48px)/1 var(--x-dis); color: #fff; text-shadow: 0 1px 8px rgb(0 0 0 / 0.35); }
+      @media (max-width: 599px) { .x-watch__cap .x-btn { width: 100%; } }
 
       /* Merch and partners */
       .x-merch { display: grid; gap: clamp(10px, 2vw, 18px); grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -262,7 +270,7 @@
               <b aria-hidden="true"><span>H</span><span>A</span><span>N</span><span class="x-p">G</span></b>
               <b aria-hidden="true"><span>O</span><span>U</span><span class="x-y">T</span></b>
             </h1>
-            <p class="x-hero__tag">Pool parties. Streams. The crew.</p>
+            <p class="x-hero__tag">Pool parties. Podcast. Reactions. Streams.</p>
             <div class="x-hero__ctas">
               <a class="x-btn" href="#tickets">Get tickets</a>
               <a class="x-btn x-btn--white" href="https://www.youtube.com/@letshangout_sa?sub_confirmation=1" target="_blank" rel="noopener">Subscribe</a>
@@ -280,8 +288,8 @@
         <div class="x-mqwrap" aria-hidden="true">
         <div class="x-mq">
           <div class="x-mq__track">
-            <span>POOL PARTIES • PVT PARTIES • LIVE STREAMS • GOOD VIBES • POOL PARTIES • PVT PARTIES • LIVE STREAMS • GOOD VIBES • </span>
-            <span>POOL PARTIES • PVT PARTIES • LIVE STREAMS • GOOD VIBES • POOL PARTIES • PVT PARTIES • LIVE STREAMS • GOOD VIBES • </span>
+            <span>POOL PARTIES • PVT PARTIES • PODCAST • REACTIONS • LIVE STREAMS • GOOD VIBES • POOL PARTIES • PVT PARTIES • PODCAST • REACTIONS • LIVE STREAMS • GOOD VIBES • </span>
+            <span>POOL PARTIES • PVT PARTIES • PODCAST • REACTIONS • LIVE STREAMS • GOOD VIBES • POOL PARTIES • PVT PARTIES • PODCAST • REACTIONS • LIVE STREAMS • GOOD VIBES • </span>
           </div>
         </div>
         </div>
@@ -372,9 +380,25 @@
           </ul>
         </section>
 
-        <section class="section" id="streams" data-nav="Streams">
-          <div class="x-yt">
-            <h2>Watch us live</h2>
+        <section class="section" id="watch" data-nav="Watch">
+          <div class="x-yt x-yt--watch">
+            <h2>Watch us</h2>
+            <div class="x-watch">
+              <article class="x-post">
+                <img src="watch-podcast-34.jpg" alt="Three hosts laughing at podcast mics by the pool at sunset" width="600" height="800" loading="lazy" />
+                <div class="x-watch__cap">
+                  <h3>The Podcast</h3>
+                  <a class="x-btn x-btn--white" href="https://www.youtube.com/@letshangout_sa" target="_blank" rel="noopener">Watch on YouTube</a>
+                </div>
+              </article>
+              <article class="x-post">
+                <img src="watch-reactions-34.jpg" alt="Friends laughing on the couch, gaming in front of the TV" width="599" height="800" loading="lazy" />
+                <div class="x-watch__cap">
+                  <h3>Reactions</h3>
+                  <a class="x-btn x-btn--white" href="https://www.youtube.com/@letshangout_sa" target="_blank" rel="noopener">Watch on YouTube</a>
+                </div>
+              </article>
+            </div>
             <div class="x-yt__btns">
               <a class="x-btn x-btn--red" href="https://www.youtube.com/@letshangout_sa?sub_confirmation=1" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7.5v9l7.5-4.5z" /></svg>Subscribe</a>
               <a class="x-btn x-btn--white" href="https://kick.com/letshangout" target="_blank" rel="noopener">Live on Kick</a>
