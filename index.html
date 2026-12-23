@@ -68,22 +68,28 @@
       .x-btn--red svg { width: 20px; height: 20px; fill: #fff; }
 
       /* Hero: full-screen pool photo with a slow zoom */
+      /* The photo fills the top band only, so the people sit clear of the title below it */
       .x-hero {
+        --x-hh: max(340px, 54svh);
         position: relative; overflow: hidden; isolation: isolate;
         display: flex; flex-direction: column; align-items: center;
-        min-height: 100svh; margin-inline: calc(50% - 50vw); margin-top: -84px;
-        padding: 104px var(--gutter) calc(24px + env(safe-area-inset-bottom, 0px));
-        text-align: center; background: var(--x-ink);
+        margin-inline: calc(50% - 50vw); margin-top: -84px;
+        padding: calc(var(--x-hh) - 28px) var(--gutter) calc(28px + env(safe-area-inset-bottom, 0px));
+        text-align: center;
+        background-color: var(--x-ink);
+        background-image: linear-gradient(180deg, var(--x-ink) 0, var(--x-ink) var(--x-hh), #075f70 100%);
       }
-      .x-hero__img { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; transform-origin: 55% 45%; }
+      .x-hero__center { background-color: transparent; }
+      @media (min-width: 700px) { .x-hero { --x-hh: max(420px, 64svh); } }
+      .x-hero__img { position: absolute; top: 0; left: 0; z-index: -2; width: 100%; height: var(--x-hh); object-fit: cover; object-position: 50% 62%; transform-origin: 50% 50%; }
       .x-hero::before {
-        content: ""; position: absolute; z-index: -1; inset: 0;
-        background: linear-gradient(180deg, rgb(255 255 255 / 0.45) 0%, rgb(255 255 255 / 0.05) 26%, rgb(6 48 58 / 0.18) 62%, rgb(6 48 58 / 0.52) 100%);
+        content: ""; position: absolute; z-index: -1; top: 0; left: 0; right: 0; height: calc(var(--x-hh) + 1px);
+        background: linear-gradient(180deg, rgb(255 255 255 / 0.4) 0%, rgb(255 255 255 / 0) 22%, rgb(6 48 58 / 0) 68%, var(--x-ink) 100%);
       }
       @media (prefers-reduced-motion: no-preference) {
         .x-hero__img { animation: x-zoom 26s ease-in-out infinite alternate; }
       }
-      @keyframes x-zoom { from { transform: scale(1); } to { transform: scale(1.14); } }
+      @keyframes x-zoom { from { transform: scale(1); } to { transform: scale(1.05); } }
       .x-hero__logo { position: absolute; top: 96px; left: var(--gutter); margin: 0; padding: 8px 14px; border-radius: var(--r-pill); background: #fff; box-shadow: 0 6px 20px rgb(6 48 58 / 0.22); }
       .x-hero__logo img { width: clamp(74px, 11vw, 108px); height: auto; }
       .x-hero__center { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: clamp(14px, 2.6vh, 24px); width: 100%; }
@@ -145,7 +151,9 @@
       @media (max-width: 699px) { .x-tix { grid-template-columns: 1fr; } }
       .x-tix article { display: flex; flex-direction: column; overflow: hidden; border-radius: var(--r-xl); background: #fff; border: 3px solid var(--x-ink); box-shadow: 0 14px 34px rgb(10 127 149 / 0.2); }
       .x-tix__media { position: relative; margin: 0; }
-      .x-tix__media img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+      .x-tix__media img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 50%; }
+      .x-tix__media .x-pos-pool { object-position: 50% 82%; }
+      .x-tix__media .x-pos-pvt { object-position: 50% 62%; }
       .x-sticker { position: absolute; top: 14px; left: 14px; padding: 8px 14px; border-radius: 10px; background: var(--x-sun); color: var(--x-ink); font: 400 clamp(14px, 2vw, 18px)/1 var(--x-dis); letter-spacing: 0.06em; text-transform: uppercase; transform: rotate(-6deg); box-shadow: 0 6px 16px rgb(6 48 58 / 0.25); }
       .x-sticker--pink { background: var(--x-pink); color: var(--x-ink); transform: rotate(5deg); }
       .x-tix__body { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding: clamp(18px, 3vw, 28px); }
@@ -155,25 +163,25 @@
       @media (max-width: 599px) { .x-tix__body .x-btn { width: 100%; } }
 
       /* Newsfeed: a swipeable row of bright cards */
-      .x-feed { display: grid; grid-auto-flow: column; grid-auto-columns: 64%; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; margin-inline: calc(var(--gutter) * -1); padding: 6px var(--gutter) 14px; scroll-padding-inline: var(--gutter); scrollbar-width: none; }
+      .x-feed { display: grid; grid-auto-flow: column; grid-auto-columns: 64%; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; margin-inline: calc(var(--gutter) * -1); padding: 6px var(--gutter) 14px; scroll-padding-inline: var(--gutter); scrollbar-width: none; }
       .x-feed::-webkit-scrollbar { display: none; }
       @media (min-width: 760px) { .x-feed { grid-auto-flow: row; grid-template-columns: repeat(5, minmax(0, 1fr)); margin-inline: 0; padding: 0; overflow: visible; } }
-      .x-post { scroll-snap-align: start; position: relative; display: flex; flex-direction: column; overflow: hidden; border-radius: var(--r-l); background: #fff; border: 3px solid var(--x-ink); text-decoration: none; color: var(--x-ink); box-shadow: 0 10px 24px rgb(10 127 149 / 0.16); transition: transform var(--dur-quick) var(--ease-out); }
-      .x-post img { width: 100%; aspect-ratio: 1 / 1; object-fit: cover; }
-      .x-post__tag { position: absolute; top: 12px; left: 12px; padding: 6px 12px; border-radius: 8px; background: var(--x-pool); color: var(--x-ink); font: 400 13px/1 var(--x-dis); letter-spacing: 0.08em; transform: rotate(-5deg); box-shadow: 0 4px 12px rgb(6 48 58 / 0.22); }
-      .x-post__cap { padding: 14px 16px 16px; font: 600 15px/1.25 var(--sans); }
-      .x-post__cap::after { content: " \2192"; color: var(--x-pink); }
+      .x-post { scroll-snap-align: start; position: relative; display: block; overflow: hidden; aspect-ratio: 3 / 4; border-radius: var(--r-l); background: var(--x-ink); border: 3px solid var(--x-ink); text-decoration: none; color: #fff; box-shadow: 0 10px 24px rgb(10 127 149 / 0.16); transition: transform var(--dur-quick) var(--ease-out); }
+      .x-post img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 35%; }
+      .x-post__tag { position: absolute; z-index: 2; top: 12px; left: 12px; padding: 6px 12px; border-radius: 8px; background: var(--x-pool); color: var(--x-ink); font: 400 13px/1 var(--x-dis); letter-spacing: 0.08em; transform: rotate(-5deg); box-shadow: 0 4px 12px rgb(6 48 58 / 0.22); }
+      .x-post__cap { position: absolute; z-index: 1; left: 0; right: 0; bottom: 0; padding: 48px 14px 14px; font: 600 15px/1.25 var(--sans); color: #fff; text-shadow: 0 1px 6px rgb(0 0 0 / 0.35); background: linear-gradient(180deg, rgb(6 48 58 / 0) 0%, rgb(6 48 58 / 0.72) 50%, rgb(6 48 58 / 0.92) 100%); }
+      .x-post__cap::after { content: " \2192"; color: var(--x-sun); }
       .x-post:hover { transform: translateY(-3px); }
       .x-post:focus-visible { outline: 3px solid var(--x-deep); outline-offset: 3px; }
 
       /* The crew */
-      .x-crew { display: grid; grid-auto-flow: column; grid-auto-columns: 84%; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 calc(var(--gutter) * -1); padding: 6px var(--gutter) 14px; scroll-padding-inline: var(--gutter); scrollbar-width: none; list-style: none; }
-      .x-crew::-webkit-scrollbar { display: none; }
-      @media (min-width: 760px) { .x-crew { grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-inline: 0; padding: 0; overflow: visible; } }
-      .x-crew li { scroll-snap-align: start; overflow: hidden; aspect-ratio: 1512 / 1290; border-radius: var(--r-l); border: 3px solid var(--x-ink); background: var(--fill-tertiary); }
-      .x-crew li:nth-child(even) { transform: rotate(1.2deg); }
-      .x-crew li:nth-child(odd) { transform: rotate(-1deg); }
-      .x-crew img { width: 100%; height: 100%; object-fit: cover; }
+      /* One lead photo, two equal tiles below it */
+      .x-crew { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
+      .x-crew li { position: relative; overflow: hidden; aspect-ratio: 4 / 3; margin: 0; border-radius: var(--r-l); border: 3px solid var(--x-ink); background: var(--fill-tertiary); box-shadow: 0 10px 24px rgb(10 127 149 / 0.16); }
+      .x-crew li:first-child { grid-column: 1 / -1; }
+      @media (min-width: 700px) { .x-crew li:first-child { aspect-ratio: 16 / 9; } }
+      .x-crew img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 22%; }
+      #owner-panel[hidden] { display: none !important; }
 
       /* Streams band */
       .x-yt { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px 28px; padding: clamp(24px, 4vw, 40px); border-radius: var(--r-xl); border: 3px solid var(--x-ink); background: linear-gradient(110deg, var(--x-sun), var(--x-pool)); }
@@ -286,7 +294,7 @@
           <div class="x-tix">
             <article>
               <figure class="x-tix__media">
-                <img src="lho-pool-card.jpg" alt="The crew and friends in a backyard pool" width="800" height="1199" loading="lazy" />
+                <img class="x-pos-pool" src="IMG_5175-7cf69bd5abe1.jpeg" alt="The crew and friends in a backyard pool" width="900" height="1349" loading="lazy" />
                 <span class="x-sticker">Date TBA</span>
               </figure>
               <div class="x-tix__body">
@@ -297,7 +305,7 @@
             </article>
             <article id="parties">
               <figure class="x-tix__media">
-                <img src="lho-pvt-card.jpg" alt="Four friends posing by a pool" width="800" height="1067" loading="lazy" />
+                <img class="x-pos-pvt" src="IMG_5174-b5cdfa4a90f9.jpeg" alt="Four friends posing by a pool" width="900" height="1200" loading="lazy" />
                 <span class="x-sticker x-sticker--pink">Members only</span>
               </figure>
               <div class="x-tix__body">
@@ -325,27 +333,27 @@
           </div>
           <div class="x-feed">
             <a class="x-post" href="#crew">
-              <img src="crew-1-feed.jpg" alt="Five friends on the beachfront promenade" width="560" height="700" loading="lazy" />
+              <img src="feed-crew-34.jpg" alt="Five friends on the beachfront promenade" width="600" height="800" loading="lazy" />
               <span class="x-post__tag">THE CREW</span>
               <span class="x-post__cap">Out with the crew</span>
             </a>
             <a class="x-post" href="#parties">
-              <img src="feed-party.jpg" alt="A big group of friends in a backyard pool" width="560" height="700" loading="lazy" />
+              <img src="feed-party-34.jpg" alt="A big group of friends in a backyard pool, up close" width="600" height="800" loading="lazy" />
               <span class="x-post__tag" style="background: var(--x-pink)">PVT PARTY</span>
               <span class="x-post__cap">Pool day with the crew</span>
             </a>
             <a class="x-post" href="https://kick.com/letshangout" target="_blank" rel="noopener">
-              <img src="feed-streams.jpg" alt="Friends live streaming on a city street" width="560" height="700" loading="lazy" />
+              <img src="feed-streams-34.jpg" alt="Friends live streaming on a city street" width="600" height="800" loading="lazy" />
               <span class="x-post__tag" style="background: var(--x-sun)">LIVE ON KICK</span>
               <span class="x-post__cap">Catch the next stream</span>
             </a>
             <a class="x-post" href="https://www.youtube.com/@letshangout_sa" target="_blank" rel="noopener">
-              <img src="feed-events.jpg" alt="A poolside event with a DJ and a crowd" width="560" height="700" loading="lazy" />
+              <img src="feed-events-34.jpg" alt="A poolside event with a DJ and a crowd" width="600" height="800" loading="lazy" />
               <span class="x-post__tag" style="background: var(--x-pink)">YOUTUBE</span>
               <span class="x-post__cap">New videos every week</span>
             </a>
             <a class="x-post" href="https://www.tiktok.com/@letshangoutsa" target="_blank" rel="noopener">
-              <img src="feed-bts.jpg" alt="Four friends posing by a pool" width="560" height="700" loading="lazy" />
+              <img src="feed-bts-34.jpg" alt="Recording a podcast with mics at a poolside table" width="600" height="800" loading="lazy" />
               <span class="x-post__tag" style="background: var(--x-sun)">TIKTOK</span>
               <span class="x-post__cap">Behind the scenes</span>
             </a>
@@ -358,7 +366,7 @@
             <h2>The crew</h2>
           </div>
           <ul class="x-crew" aria-label="Crew photos">
-            <li><img src="crew-1-web.jpg" alt="The five friends on the promenade, ocean behind" width="1200" height="1024" loading="lazy" /></li>
+            <li><img src="crew-1.jpg" alt="The five friends on the promenade, ocean behind" width="1512" height="1290" loading="lazy" /></li>
             <li><img src="crew-2-web.jpg" alt="The five friends with their arms around each other" width="1200" height="1024" loading="lazy" /></li>
             <li><img src="crew-3-web.jpg" alt="The five friends by the sea" width="1200" height="1024" loading="lazy" /></li>
           </ul>
