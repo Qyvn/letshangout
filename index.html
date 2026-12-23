@@ -39,14 +39,52 @@
         --stroke-secondary: rgb(6 48 58 / 0.1);
         --hark-shadow: 0 10px 30px rgb(10 127 149 / 0.18);
       }
+      /* One spacing scale: 8, 16, 24, 32, 48, 72 */
+      :root { --x-1: 8px; --x-2: 16px; --x-3: 24px; --x-4: 32px; --x-5: clamp(32px, 5vw, 48px); --x-6: clamp(48px, 8vw, 72px); --x-spring: cubic-bezier(0.34, 1.56, 0.64, 1); }
+      html { scroll-behavior: smooth; }
+      @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
       body { background: #fff; overflow-x: clip; }
       .theme-btn { display: none; }
       h1, h2, h3 { font-family: var(--x-dis); font-weight: 400; letter-spacing: 0.01em; text-transform: uppercase; }
-      .section { border-top: 0; }
-      .head { margin-bottom: clamp(18px, 3vw, 28px); }
-      .head h2 { font: 400 clamp(34px, 8.4vw, 76px)/0.95 var(--x-dis); text-transform: uppercase; }
-      .head__eyebrow { font: 700 clamp(22px, 4.4vw, 32px)/1 var(--x-hand); letter-spacing: 0; text-transform: none; color: var(--x-deep); }
+      .section { border-top: 0; padding-block: var(--x-6) 0; }
+      .section > * + * { margin-top: var(--x-3); }
+      .head { position: relative; display: block; margin-bottom: var(--x-4); padding-right: 72px; }
+      .head h2 { font: 400 clamp(40px, 9vw, 80px)/0.92 var(--x-dis); text-transform: uppercase; color: var(--x-ink); }
+      .head h2::after { content: ""; display: block; width: 56px; height: 6px; margin-top: var(--x-2); border-radius: var(--r-pill); background: linear-gradient(90deg, var(--x-sun) 0 50%, var(--x-pink) 50% 100%); }
+      .head__eyebrow { margin-bottom: 4px; font: 700 clamp(22px, 4vw, 28px)/1 var(--x-hand); letter-spacing: 0; text-transform: none; color: var(--x-deep); }
       .fineprint { color: var(--text-secondary); }
+
+      /* Small die-cut stickers beside a heading */
+      .x-stk { position: absolute; top: 0; right: 0; width: clamp(52px, 9vw, 72px); height: auto; filter: drop-shadow(0 6px 10px rgb(6 48 58 / 0.18)); transform: rotate(10deg); }
+      @media (prefers-reduced-motion: no-preference) { .x-stk { animation: x-bob 5s ease-in-out infinite alternate; } }
+      @keyframes x-bob { from { transform: rotate(8deg) translateY(0); } to { transform: rotate(-6deg) translateY(-6px); } }
+
+      /* Slim sticky bar that slides in once the hero is behind you */
+      .x-bar { position: fixed; z-index: 50; top: 0; left: 0; right: 0; padding-top: env(safe-area-inset-top, 0px); background: rgb(255 255 255 / 0.9); -webkit-backdrop-filter: blur(14px) saturate(1.4); backdrop-filter: blur(14px) saturate(1.4); border-bottom: 2px solid var(--x-ink); transform: translateY(-110%); transition: transform 320ms var(--ease-out); }
+      .x-bar.is-on { transform: none; }
+      .x-bar__in { display: flex; align-items: center; gap: var(--x-2); max-width: var(--page-max); min-height: 60px; margin: 0 auto; padding-inline: var(--gutter); }
+      .x-bar__logo { display: inline-flex; align-items: center; min-height: var(--tap); }
+      .x-bar__logo img { display: block; width: auto; height: 34px; border-radius: 6px; }
+      .x-bar__nav { display: none; gap: 4px; margin-left: auto; }
+      .x-bar__nav a { display: inline-flex; align-items: center; min-height: var(--tap); padding: 0 12px; border-radius: var(--r-pill); color: var(--x-ink); font: 400 15px/1 var(--x-dis); letter-spacing: 0.08em; text-transform: uppercase; text-decoration: none; }
+      .x-bar__nav a:hover { background: var(--fill-tertiary); }
+      .x-bar .x-btn { min-height: var(--tap); padding: 0 20px; margin-left: auto; font-size: 15px; }
+      @media (min-width: 760px) { .x-bar__nav { display: flex; } .x-bar .x-btn { margin-left: 0; } }
+
+      /* Pool-water waves */
+      .x-wave { position: absolute; left: 0; right: 0; height: clamp(24px, 4vw, 44px); overflow: hidden; pointer-events: none; color: var(--x-pool); }
+      .x-wave svg { display: block; width: 200%; height: 100%; fill: currentColor; }
+      .x-wave--top { bottom: calc(100% - 1px); }
+      .x-wave--bottom { top: calc(100% - 1px); transform: scaleY(-1); }
+      @media (prefers-reduced-motion: no-preference) {
+        .x-wave svg { animation: x-swell 14s linear infinite; }
+        .x-wave--bottom svg { animation-duration: 19s; animation-direction: reverse; }
+      }
+      @keyframes x-swell { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(-50%, 0, 0); } }
+
+      /* Scroll reveal: only once the script has armed it and motion is welcome */
+      .x-anim .x-rv { opacity: 0; translate: 0 28px; transition: opacity 600ms var(--ease-out), translate 700ms var(--ease-out), transform 420ms var(--x-spring), box-shadow 420ms var(--x-spring); transition-delay: var(--x-d, 0ms), var(--x-d, 0ms), 0ms, 0ms; }
+      .x-anim .x-rv.is-in { opacity: 1; translate: 0 0; }
 
       /* Buttons: sunshine yellow pill with a glow, and a pool-blue ghost */
       .x-btn {
@@ -55,10 +93,17 @@
         background: var(--x-sun); color: var(--x-ink);
         font: 400 clamp(16px, 2.4vw, 20px)/1 var(--x-dis); letter-spacing: 0.06em; text-transform: uppercase;
         text-decoration: none; cursor: pointer;
+        position: relative; overflow: hidden; isolation: isolate; -webkit-tap-highlight-color: transparent;
         box-shadow: 0 8px 24px rgb(255 210 63 / 0.55), inset 0 -3px 0 rgb(0 0 0 / 0.08);
-        transition: transform var(--dur-quick) var(--ease-out), box-shadow var(--dur-quick) var(--ease-out);
+        transition: transform 380ms var(--x-spring), box-shadow var(--dur-quick) var(--ease-out);
       }
-      .x-btn:hover { transform: translateY(-2px); box-shadow: 0 12px 32px rgb(255 210 63 / 0.75); }
+      .x-btn::after { content: ""; position: absolute; z-index: -1; top: 0; bottom: 0; left: -60%; width: 40%; background: linear-gradient(100deg, rgb(255 255 255 / 0) 0%, rgb(255 255 255 / 0.55) 50%, rgb(255 255 255 / 0) 100%); transform: skewX(-18deg); pointer-events: none; }
+      .x-btn:hover { box-shadow: 0 12px 32px rgb(255 210 63 / 0.75); }
+      @media (prefers-reduced-motion: no-preference) {
+        .x-btn:hover { transform: translateY(-2px); }
+        .x-btn:hover::after, .x-btn:focus-visible::after { left: 130%; transition: left 700ms var(--ease-out); }
+        .x-btn:active:not(:disabled) { transform: scale(0.94); transition-duration: 90ms; }
+      }
       .x-btn:focus-visible { outline: 3px solid var(--x-deep); outline-offset: 3px; }
       .x-btn:disabled { opacity: 0.55; cursor: default; transform: none; }
       .x-btn--white { background: #fff; color: var(--x-deep); box-shadow: 0 8px 24px rgb(10 127 149 / 0.28); }
@@ -73,8 +118,8 @@
         --x-hh: max(340px, 54svh);
         position: relative; overflow: hidden; isolation: isolate;
         display: flex; flex-direction: column; align-items: center;
-        margin-inline: calc(50% - 50vw); margin-top: -84px;
-        padding: calc(var(--x-hh) - 28px) var(--gutter) calc(28px + env(safe-area-inset-bottom, 0px));
+        margin-inline: calc(50% - 50vw); margin-top: -12px;
+        padding: calc(var(--x-hh) - 28px) var(--gutter) calc(var(--x-6) + env(safe-area-inset-bottom, 0px));
         text-align: center;
         background-color: var(--x-ink);
         background-image: linear-gradient(180deg, var(--x-ink) 0, var(--x-ink) var(--x-hh), #075f70 100%);
@@ -90,7 +135,8 @@
         .x-hero__img { animation: x-zoom 26s ease-in-out infinite alternate; }
       }
       @keyframes x-zoom { from { transform: scale(1); } to { transform: scale(1.05); } }
-      .x-hero__logo { position: absolute; top: 96px; left: var(--gutter); margin: 0; padding: 8px 14px; border-radius: var(--r-pill); background: #fff; box-shadow: 0 6px 20px rgb(6 48 58 / 0.22); }
+      .x-hero .x-wave { bottom: -1px; color: #fff; }
+      .x-hero__logo { position: absolute; top: calc(env(safe-area-inset-top, 0px) + 20px); left: var(--gutter); margin: 0; padding: 8px 14px; border-radius: var(--r-pill); background: #fff; box-shadow: 0 6px 20px rgb(6 48 58 / 0.22); }
       .x-hero__logo img { width: clamp(74px, 11vw, 108px); height: auto; }
       .x-hero__center { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: clamp(14px, 2.6vh, 24px); width: 100%; }
 
@@ -139,28 +185,48 @@
 
       /* Tilted marquee band */
       .x-tix article { scroll-margin-top: calc(env(safe-area-inset-top, 0px) + 80px); }
-      .x-mqwrap { margin-inline: calc(50% - 50vw); overflow: hidden; padding-block: clamp(28px, 6vw, 56px); }
-      .x-mq { position: relative; margin-inline: -40px; padding: 14px 0; background: var(--x-pool); transform: rotate(-2.2deg); overflow: hidden; border-block: 3px solid var(--x-ink); }
-      .x-mq__track { display: flex; width: max-content; gap: 0; }
-      .x-mq__track span { font: 400 clamp(22px, 4vw, 40px)/1.2 var(--x-dis); color: var(--x-ink); white-space: nowrap; padding-right: 24px; text-transform: uppercase; }
-      @media (prefers-reduced-motion: no-preference) { .x-mq__track { animation: x-scroll 26s linear infinite; } }
-      @keyframes x-scroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+      .x-mqwrap { margin-inline: calc(50% - 50vw); overflow: hidden; padding-block: var(--x-4) var(--x-2); }
+      .x-mq { position: relative; margin-inline: -40px; padding: 12px 0; background: var(--x-sun); transform: rotate(-2deg); overflow: hidden; border-block: 3px solid var(--x-ink); }
+      .x-mq__track { display: flex; width: max-content; gap: 0; will-change: transform; backface-visibility: hidden; }
+      .x-mq__track span { font: 400 clamp(22px, 4vw, 36px)/1.2 var(--x-dis); letter-spacing: 0.04em; color: var(--x-ink); white-space: nowrap; padding-right: 24px; text-transform: uppercase; }
+      @media (prefers-reduced-motion: no-preference) { .x-mq__track { animation: x-scroll 40s linear infinite; } }
+      @keyframes x-scroll { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(-50%, 0, 0); } }
+
+      /* Tickets sit in a full-bleed pool band, waves above and below */
+      .x-pool { position: relative; margin-block: var(--x-6); margin-inline: calc(50% - 50vw); padding: var(--x-6) max(var(--gutter), calc((100vw - var(--page-max)) / 2 + var(--gutter))); background: var(--x-pool); background-image: radial-gradient(120% 60% at 80% 0%, rgb(255 255 255 / 0.28), rgb(255 255 255 / 0) 60%), linear-gradient(180deg, var(--x-pool), #3fd3e2); }
+      .x-pool .head__eyebrow { color: var(--x-ink); }
+      .x-pool .head h2::after { background: linear-gradient(90deg, #fff 0 50%, var(--x-sun) 50% 100%); }
+      .x-pool #owner-panel { padding: var(--x-3); border-radius: var(--r-xl); background: #fff; border: 3px solid var(--x-ink); }
 
       /* Tickets */
       .x-tix { display: grid; gap: clamp(16px, 3vw, 28px); grid-template-columns: repeat(2, minmax(0, 1fr)); }
       @media (max-width: 699px) { .x-tix { grid-template-columns: 1fr; } }
-      .x-tix article { display: flex; flex-direction: column; overflow: hidden; border-radius: var(--r-xl); background: #fff; border: 3px solid var(--x-ink); box-shadow: 0 14px 34px rgb(10 127 149 / 0.2); }
-      .x-tix__media { position: relative; margin: 0; }
+      .x-tix article { display: flex; flex-direction: column; overflow: hidden; border-radius: var(--r-xl); background: #fff; border: 3px solid var(--x-ink); box-shadow: 8px 8px 0 var(--x-ink); transition: transform 420ms var(--x-spring), box-shadow 420ms var(--x-spring); }
+      @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+        .x-tix article:hover { transform: translate(-3px, -4px) rotate(-0.6deg); box-shadow: 12px 12px 0 var(--x-ink); }
+        .x-tix article:nth-child(2):hover { transform: translate(-3px, -4px) rotate(0.6deg); }
+      }
+      .x-tix__media { position: relative; margin: 0; border-bottom: 3px solid var(--x-ink); }
       .x-tix__media img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 50%; }
+      @media (max-width: 699px) { .x-tix__media img { aspect-ratio: 1 / 1; } }
       .x-tix__media .x-pos-pool { object-position: 50% 82%; }
       .x-tix__media .x-pos-pvt { object-position: 50% 62%; }
-      .x-sticker { position: absolute; top: 14px; left: 14px; padding: 8px 14px; border-radius: 10px; background: var(--x-sun); color: var(--x-ink); font: 400 clamp(14px, 2vw, 18px)/1 var(--x-dis); letter-spacing: 0.06em; text-transform: uppercase; transform: rotate(-6deg); box-shadow: 0 6px 16px rgb(6 48 58 / 0.25); }
-      .x-sticker--pink { background: var(--x-pink); color: var(--x-ink); transform: rotate(5deg); }
-      .x-tix__body { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding: clamp(18px, 3vw, 28px); }
-      .x-tix__body h3 { font: 400 clamp(28px, 5vw, 44px)/1 var(--x-dis); }
-      .x-tix__price { font: 600 15px/1 var(--sans); letter-spacing: 0.14em; text-transform: uppercase; color: var(--x-deep); }
-      .x-tix__body .x-btn { margin-top: auto; }
-      @media (max-width: 599px) { .x-tix__body .x-btn { width: 100%; } }
+      /* Starburst stickers */
+      .x-sticker { position: absolute; top: 14px; right: 14px; display: grid; place-items: center; width: clamp(92px, 16vw, 116px); aspect-ratio: 1; padding: 14px; text-align: center; background: var(--x-sun); color: var(--x-ink); font: 400 clamp(17px, 2.4vw, 21px)/1 var(--x-dis); letter-spacing: 0.04em; text-transform: uppercase; clip-path: polygon(50.0% 0.0%, 59.3% 9.1%, 71.7% 5.0%, 76.2% 17.2%, 89.1% 18.8%, 87.8% 31.8%, 98.7% 38.9%, 92.0% 50.0%, 98.7% 61.1%, 87.8% 68.2%, 89.1% 81.2%, 76.2% 82.8%, 71.7% 95.0%, 59.3% 90.9%, 50.0% 100.0%, 40.7% 90.9%, 28.3% 95.0%, 23.8% 82.8%, 10.9% 81.2%, 12.2% 68.2%, 1.3% 61.1%, 8.0% 50.0%, 1.3% 38.9%, 12.2% 31.8%, 10.9% 18.8%, 23.8% 17.2%, 28.3% 5.0%, 40.7% 9.1%); transform: rotate(-12deg); }
+      .x-sticker--pink { background: var(--x-pink); transform: rotate(10deg); }
+      @media (prefers-reduced-motion: no-preference) {
+        .x-sticker { animation: x-wobble 4.5s ease-in-out infinite alternate; }
+        .x-sticker--pink { animation-delay: -2s; }
+      }
+      @keyframes x-wobble { from { rotate: -4deg; scale: 1; } to { rotate: 5deg; scale: 1.04; } }
+      .x-tix__label { position: absolute; left: 14px; bottom: 14px; padding: 6px 12px; border-radius: var(--r-pill); background: var(--x-ink); color: #fff; font: 600 12px/1 var(--sans); letter-spacing: 0.16em; text-transform: uppercase; }
+      .x-tix__body { display: flex; flex-direction: column; align-items: stretch; gap: var(--x-2); padding: var(--x-3); flex: 1; }
+      .x-tix__body h3 { font: 400 clamp(34px, 6vw, 52px)/0.95 var(--x-dis); color: var(--x-ink); }
+      .x-tix__meta { display: flex; flex-wrap: wrap; gap: var(--x-1); margin: 0; padding: 0; list-style: none; }
+      .x-tix__meta li { padding: 8px 14px; border-radius: var(--r-pill); background: var(--fill-tertiary); border: 2px solid var(--stroke-primary); font: 600 13px/1 var(--sans); letter-spacing: 0.12em; text-transform: uppercase; color: var(--x-ink); }
+      .x-tix__body .x-btn { margin-top: auto; width: 100%; min-height: 64px; font-size: clamp(20px, 3vw, 24px); border: 3px solid var(--x-ink); box-shadow: 0 4px 0 var(--x-ink); }
+      .x-tix__body .x-btn span { transition: transform 300ms var(--x-spring); }
+      @media (prefers-reduced-motion: no-preference) { .x-tix__body .x-btn:hover span { transform: translateX(4px); } }
 
       /* Newsfeed: a swipeable row of bright cards */
       .x-feed { display: grid; grid-auto-flow: column; grid-auto-columns: 64%; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; margin-inline: calc(var(--gutter) * -1); padding: 6px var(--gutter) 14px; scroll-padding-inline: var(--gutter); scrollbar-width: none; }
@@ -171,13 +237,23 @@
       .x-post__tag { position: absolute; z-index: 2; top: 12px; left: 12px; padding: 6px 12px; border-radius: 8px; background: var(--x-pool); color: var(--x-ink); font: 400 13px/1 var(--x-dis); letter-spacing: 0.08em; transform: rotate(-5deg); box-shadow: 0 4px 12px rgb(6 48 58 / 0.22); }
       .x-post__cap { position: absolute; z-index: 1; left: 0; right: 0; bottom: 0; padding: 48px 14px 14px; font: 600 15px/1.25 var(--sans); color: #fff; text-shadow: 0 1px 6px rgb(0 0 0 / 0.35); background: linear-gradient(180deg, rgb(6 48 58 / 0) 0%, rgb(6 48 58 / 0.72) 50%, rgb(6 48 58 / 0.92) 100%); }
       .x-post__cap::after { content: " \2192"; color: var(--x-sun); }
-      .x-post:hover { transform: translateY(-3px); }
+      .x-post img, .x-crew img { transition: transform 700ms var(--ease-out); }
+      @media (prefers-reduced-motion: no-preference) {
+        .x-feed .x-post:hover, .x-feed .x-post:active { transform: translateY(-6px) rotate(-1.5deg); box-shadow: 0 18px 32px rgb(10 127 149 / 0.26); }
+        .x-feed .x-post:nth-child(even):hover, .x-feed .x-post:nth-child(even):active { transform: translateY(-6px) rotate(1.5deg); }
+        .x-post:hover img, .x-crew li:hover img { transform: scale(1.04); }
+      }
       .x-post:focus-visible { outline: 3px solid var(--x-deep); outline-offset: 3px; }
 
       /* The crew */
       /* One lead photo, two equal tiles below it */
       .x-crew { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
       .x-crew li { position: relative; overflow: hidden; aspect-ratio: 4 / 3; margin: 0; border-radius: var(--r-l); border: 3px solid var(--x-ink); background: var(--fill-tertiary); box-shadow: 0 10px 24px rgb(10 127 149 / 0.16); }
+      @media (prefers-reduced-motion: no-preference) {
+        .x-crew li:hover, .x-crew li:active { transform: translateY(-4px) rotate(-0.8deg); }
+        .x-crew li:nth-child(3):hover, .x-crew li:nth-child(3):active { transform: translateY(-4px) rotate(0.8deg); }
+        .x-crew li:first-child:hover { transform: translateY(-4px); }
+      }
       .x-crew li:first-child { grid-column: 1 / -1; }
       @media (min-width: 700px) { .x-crew li:first-child { aspect-ratio: 16 / 9; } }
       .x-crew img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 22%; }
@@ -198,18 +274,40 @@
       @media (max-width: 599px) { .x-watch__cap .x-btn { width: 100%; } }
 
       /* Merch and partners */
-      .x-merch { display: grid; gap: clamp(10px, 2vw, 18px); grid-template-columns: repeat(3, minmax(0, 1fr)); }
-      .x-merch > div { display: grid; place-content: center; gap: 6px; aspect-ratio: 1 / 1; padding: 12px; text-align: center; border-radius: var(--r-l); border: 3px dashed var(--x-pool); background: var(--fill-tertiary); }
-      .x-merch h3 { font: 400 clamp(18px, 3.4vw, 28px)/1 var(--x-dis); }
-      .x-merch p { font: 600 12px/1.3 var(--sans); letter-spacing: 0.16em; text-transform: uppercase; color: var(--x-ink); }
+      /* Coming-soon tiles: merch leads, two partner slots beside it */
+      .x-merch { display: grid; gap: var(--x-2); grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .x-merch > div { position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; gap: var(--x-2); min-height: 168px; padding: var(--x-3); border-radius: var(--r-xl); border: 3px solid var(--x-ink); background: #fff; }
+      .x-merch > div:first-child { grid-column: 1 / -1; min-height: 220px; background: var(--x-sun); }
+      .x-merch > div:nth-child(2) { background: #ffe1ec; }
+      .x-merch > div:nth-child(3) { background: var(--fill-tertiary); }
+      @media (min-width: 760px) { .x-merch { grid-template-columns: 1.4fr 1fr 1fr; } .x-merch > div:first-child { grid-column: auto; } .x-merch > div { min-height: 260px; } }
+      .x-merch h3 { font: 400 clamp(30px, 5vw, 48px)/0.95 var(--x-dis); color: var(--x-ink); }
+      .x-merch p { align-self: flex-start; padding: 6px 12px; border-radius: var(--r-pill); background: var(--x-ink); color: #fff; font: 600 12px/1 var(--sans); letter-spacing: 0.16em; text-transform: uppercase; }
+      .x-merch svg { position: absolute; right: -10px; bottom: -10px; width: clamp(84px, 14vw, 128px); height: auto; fill: none; stroke: var(--x-ink); stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; opacity: 0.16; }
 
       /* Social rows */
-      .x-social { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 26px; }
-      .x-social a { display: inline-grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: #fff; color: var(--x-deep); box-shadow: 0 6px 18px rgb(6 48 58 / 0.25); }
-      .x-social a:hover { color: var(--x-pink); }
-      .x-follow { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
-      .x-follow a { display: inline-flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 22px; border: 3px solid var(--x-ink); border-radius: var(--r-pill); background: #fff; color: var(--x-ink); font: 400 16px/1 var(--x-dis); letter-spacing: 0.08em; text-transform: uppercase; text-decoration: none; }
+      .x-social { display: flex; flex-wrap: wrap; gap: 10px; }
+      .x-social a { display: inline-grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: #fff; color: var(--x-ink); transition: transform 380ms var(--x-spring), background var(--dur-quick) var(--ease-out); }
+      .x-social a:hover { background: var(--x-sun); }
+      @media (prefers-reduced-motion: no-preference) { .x-social a:hover { transform: translateY(-3px) rotate(-8deg); } }
+      .x-follow { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); }
+      .x-follow a { display: flex; align-items: center; gap: 14px; min-height: 64px; padding: 10px 18px; border: 3px solid var(--x-ink); border-radius: var(--r-l); background: #fff; color: var(--x-ink); text-decoration: none; box-shadow: 0 4px 0 var(--x-ink); }
       .x-follow a:hover { background: var(--x-sun); }
+      @media (prefers-reduced-motion: no-preference) { .x-follow a:hover { transform: translateY(-3px); box-shadow: 0 7px 0 var(--x-ink); } .x-follow a:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--x-ink); } }
+      .x-follow b { display: block; font: 400 20px/1 var(--x-dis); font-weight: 400; letter-spacing: 0.06em; text-transform: uppercase; }
+      .x-follow small { display: block; margin-top: 4px; font: 500 13px/1.2 var(--sans); color: var(--text-secondary); overflow-wrap: anywhere; }
+      .x-follow svg { width: 24px; height: 24px; }
+
+      /* Closing brand card in the footer */
+      .x-end { position: relative; overflow: hidden; flex: 1 1 100%; display: grid; gap: var(--x-3); justify-items: start; margin-top: var(--x-6); padding: var(--x-5) var(--x-4); border-radius: var(--r-xl); background: var(--x-ink); color: #fff; }
+      .x-end::before { content: ""; position: absolute; right: -60px; top: -60px; width: 200px; height: 200px; border-radius: 50%; background: conic-gradient(var(--x-pink) 0 25%, #fff 0 50%, var(--x-pool) 0 75%, var(--x-sun) 0); opacity: 0.9; }
+      .x-end__logo { position: relative; display: inline-block; padding: 8px 14px; border-radius: var(--r-pill); background: #fff; }
+      .x-end__logo img { display: block; width: 104px; height: auto; }
+      .x-end__line { position: relative; font: 700 clamp(26px, 5vw, 36px)/1 var(--x-hand); color: var(--x-sun); }
+      .x-end__copy { font: 500 13px/1.4 var(--sans); color: #cfeef4; }
+      .x-end > * { position: relative; }
+      .x-follow a:hover small { color: var(--x-ink); }
+      .x-pool + .section { padding-top: var(--x-4); }
       .x-social svg, .x-follow svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
       .x-social svg .x-solid, .x-follow svg .x-solid { fill: currentColor; stroke: none; }
 
@@ -256,7 +354,15 @@
   </head>
   <body>
     <div class="page" id="top">
-      <header class="nav glass" data-auto></header>
+      <header class="x-bar" id="bar" inert>
+        <div class="x-bar__in">
+          <a class="x-bar__logo" href="#top" aria-label="Let's Hang Out, back to top"><img src="lho-logo-sm.jpg" alt="Let's Hang Out logo" width="400" height="269" /></a>
+          <nav class="x-bar__nav" aria-label="Sections">
+            <a href="#tickets">Tickets</a><a href="#crew">Crew</a><a href="#watch">Watch</a><a href="#merch">Merch</a>
+          </nav>
+          <a class="x-btn" href="#tickets">Get tickets</a>
+        </div>
+      </header>
       <main class="main">
         <section class="x-hero" aria-labelledby="hero-title">
           <img class="x-hero__img" src="lho-pool-hero.jpg" alt="Friends jumping into a sunny pool at a pool party" width="1376" height="768" />
@@ -276,13 +382,7 @@
               <a class="x-btn x-btn--white" href="https://www.youtube.com/@letshangout_sa?sub_confirmation=1" target="_blank" rel="noopener">Subscribe</a>
             </div>
           </div>
-          <div class="x-social" aria-label="Follow Let's Hang Out">
-            <a href="https://kick.com/letshangout" target="_blank" rel="noopener" aria-label="Watch live on Kick: letshangout"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="x-solid" d="M4 3h5v5h2V6h2V3h5v6h-2v2h-2v2h2v2h2v6h-5v-3h-2v-2h-2v5H4z" /></svg></a>
-            <a href="https://www.youtube.com/@letshangout_sa" target="_blank" rel="noopener" aria-label="YouTube: @letshangout_sa"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="4" /><path class="x-solid" d="M10 9.2 15 12l-5 2.8z" /></svg></a>
-            <a href="https://www.tiktok.com/@letshangoutsa" target="_blank" rel="noopener" aria-label="TikTok: @letshangoutsa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5" /><path d="M14 3c.5 2.6 2.3 4.2 5 4.4" /></svg></a>
-            <a href="https://instagram.com/letshangout" target="_blank" rel="noopener" aria-label="Instagram: @letshangout"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><circle class="x-solid" cx="17.5" cy="6.5" r="1.1" /></svg></a>
-            <a href="https://facebook.com/letshangoutsa" target="_blank" rel="noopener" aria-label="Facebook: letshangoutsa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 21v-7.5h3l.5-3.5h-3.5V8.2c0-1 .4-1.7 1.8-1.7H18V3.4c-.4-.1-1.5-.2-2.8-.2-2.7 0-4.4 1.6-4.4 4.6V10H8v3.5h2.8V21" /></svg></a>
-          </div>
+          <div class="x-wave" aria-hidden="true"><svg viewBox="0 0 2400 60" preserveAspectRatio="none"><path d="M0 30C300 0 300 0 600 30S900 60 1200 30 1500 0 1800 30 2100 60 2400 30V60H0Z" /></svg></div>
         </section>
 
         <div class="x-mqwrap" aria-hidden="true">
@@ -294,32 +394,35 @@
         </div>
         </div>
 
-        <section class="section" id="tickets" data-nav="Tickets">
-          <div class="head">
+        <section class="section x-pool" id="tickets" data-nav="Tickets">
+          <div class="x-wave x-wave--top" aria-hidden="true"><svg viewBox="0 0 2400 60" preserveAspectRatio="none"><path d="M0 30C300 0 300 0 600 30S900 60 1200 30 1500 0 1800 30 2100 60 2400 30V60H0Z" /></svg></div>
+          <div class="head x-rv">
             <p class="head__eyebrow">Dive in</p>
             <h2>Get your ticket</h2>
           </div>
           <div class="x-tix">
-            <article>
+            <article class="x-rv">
               <figure class="x-tix__media">
                 <img class="x-pos-pool" src="IMG_5175-7cf69bd5abe1.jpeg" alt="The crew and friends in a backyard pool" width="900" height="1349" loading="lazy" />
                 <span class="x-sticker">Date TBA</span>
+                <span class="x-tix__label">Pool party</span>
               </figure>
               <div class="x-tix__body">
                 <h3>Next Pool Party</h3>
-                <p class="x-tix__price">Price TBA</p>
-                <button type="button" class="x-btn" data-book="pool">Buy ticket</button>
+                <ul class="x-tix__meta"><li>Price TBA</li></ul>
+                <button type="button" class="x-btn" data-book="pool"><span>Buy ticket &rarr;</span></button>
               </div>
             </article>
-            <article id="parties">
+            <article id="parties" class="x-rv">
               <figure class="x-tix__media">
                 <img class="x-pos-pvt" src="IMG_5174-b5cdfa4a90f9.jpeg" alt="Four friends posing by a pool" width="900" height="1200" loading="lazy" />
                 <span class="x-sticker x-sticker--pink">Members only</span>
+                <span class="x-tix__label">Invite only</span>
               </figure>
               <div class="x-tix__body">
                 <h3>PVT Party</h3>
-                <p class="x-tix__price">Date TBA · Price TBA</p>
-                <button type="button" class="x-btn x-btn--pink" data-book="pvt">Request invite</button>
+                <ul class="x-tix__meta"><li>Date TBA</li><li>Price TBA</li></ul>
+                <button type="button" class="x-btn x-btn--pink" data-book="pvt"><span>Request invite &rarr;</span></button>
               </div>
             </article>
           </div>
@@ -332,35 +435,37 @@
             <div class="cards" id="app-list"></div>
             <p class="x-msg" id="owner-msg" role="status"></p>
           </div>
+          <div class="x-wave x-wave--bottom" aria-hidden="true"><svg viewBox="0 0 2400 60" preserveAspectRatio="none"><path d="M0 30C300 0 300 0 600 30S900 60 1200 30 1500 0 1800 30 2100 60 2400 30V60H0Z" /></svg></div>
         </section>
 
         <section class="section" id="feed">
-          <div class="head">
+          <div class="head x-rv">
             <p class="head__eyebrow">What's new</p>
             <h2>The feed</h2>
+            <svg class="x-stk" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="#ffd23f" stroke="#06303a" stroke-width="3" /><circle cx="24" cy="27" r="3" fill="#06303a" /><circle cx="40" cy="27" r="3" fill="#06303a" /><path d="M21 38c5 7 17 7 22 0" fill="none" stroke="#06303a" stroke-width="3" stroke-linecap="round" /></svg>
           </div>
           <div class="x-feed">
-            <a class="x-post" href="#crew">
+            <a class="x-post x-rv" href="#crew">
               <img src="feed-crew-34.jpg" alt="Five friends on the beachfront promenade" width="600" height="800" loading="lazy" />
               <span class="x-post__tag">THE CREW</span>
               <span class="x-post__cap">Out with the crew</span>
             </a>
-            <a class="x-post" href="#parties">
+            <a class="x-post x-rv" href="#parties">
               <img src="feed-party-34.jpg" alt="A big group of friends in a backyard pool, up close" width="600" height="800" loading="lazy" />
               <span class="x-post__tag" style="background: var(--x-pink)">PVT PARTY</span>
               <span class="x-post__cap">Pool day with the crew</span>
             </a>
-            <a class="x-post" href="https://kick.com/letshangout" target="_blank" rel="noopener">
+            <a class="x-post x-rv" href="https://kick.com/letshangout" target="_blank" rel="noopener">
               <img src="feed-streams-34.jpg" alt="Friends live streaming on a city street" width="600" height="800" loading="lazy" />
               <span class="x-post__tag" style="background: var(--x-sun)">LIVE ON KICK</span>
               <span class="x-post__cap">Catch the next stream</span>
             </a>
-            <a class="x-post" href="https://www.youtube.com/@letshangout_sa" target="_blank" rel="noopener">
+            <a class="x-post x-rv" href="https://www.youtube.com/@letshangout_sa" target="_blank" rel="noopener">
               <img src="feed-events-34.jpg" alt="A poolside event with a DJ and a crowd" width="600" height="800" loading="lazy" />
               <span class="x-post__tag" style="background: var(--x-pink)">YOUTUBE</span>
               <span class="x-post__cap">New videos every week</span>
             </a>
-            <a class="x-post" href="https://www.tiktok.com/@letshangoutsa" target="_blank" rel="noopener">
+            <a class="x-post x-rv" href="https://www.tiktok.com/@letshangoutsa" target="_blank" rel="noopener">
               <img src="feed-bts-34.jpg" alt="Recording a podcast with mics at a poolside table" width="600" height="800" loading="lazy" />
               <span class="x-post__tag" style="background: var(--x-sun)">TIKTOK</span>
               <span class="x-post__cap">Behind the scenes</span>
@@ -369,29 +474,33 @@
         </section>
 
         <section class="section" id="crew" data-nav="Crew">
-          <div class="head">
+          <div class="head x-rv">
             <p class="head__eyebrow">Five friends</p>
             <h2>The crew</h2>
+            <svg class="x-stk" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 4l7.6 16.4L57 22.6 44.2 35l3.2 17.8L32 44.2 16.6 52.8 19.8 35 7 22.6l17.4-2.2z" fill="#ff4f8b" stroke="#06303a" stroke-width="3" stroke-linejoin="round" /></svg>
           </div>
           <ul class="x-crew" aria-label="Crew photos">
-            <li><img src="crew-1.jpg" alt="The five friends on the promenade, ocean behind" width="1512" height="1290" loading="lazy" /></li>
-            <li><img src="crew-2-web.jpg" alt="The five friends with their arms around each other" width="1200" height="1024" loading="lazy" /></li>
-            <li><img src="crew-3-web.jpg" alt="The five friends by the sea" width="1200" height="1024" loading="lazy" /></li>
+            <li class="x-rv"><img src="crew-1.jpg" alt="The five friends on the promenade, ocean behind" width="1512" height="1290" loading="lazy" /></li>
+            <li class="x-rv"><img src="crew-2-web.jpg" alt="The five friends with their arms around each other" width="1200" height="1024" loading="lazy" /></li>
+            <li class="x-rv"><img src="crew-3-web.jpg" alt="The five friends by the sea" width="1200" height="1024" loading="lazy" /></li>
           </ul>
         </section>
 
         <section class="section" id="watch" data-nav="Watch">
-          <div class="x-yt x-yt--watch">
+          <div class="head x-rv">
+            <p class="head__eyebrow">Press play</p>
             <h2>Watch us</h2>
+          </div>
+          <div class="x-yt x-yt--watch">
             <div class="x-watch">
-              <article class="x-post">
+              <article class="x-post x-rv">
                 <img src="watch-podcast-34.jpg" alt="Three hosts laughing at podcast mics by the pool at sunset" width="600" height="800" loading="lazy" />
                 <div class="x-watch__cap">
                   <h3>The Podcast</h3>
                   <a class="x-btn x-btn--white" href="https://www.youtube.com/@letshangout_sa" target="_blank" rel="noopener">Watch on YouTube</a>
                 </div>
               </article>
-              <article class="x-post">
+              <article class="x-post x-rv">
                 <img src="watch-reactions-34.jpg" alt="Friends laughing on the couch, gaming in front of the TV" width="599" height="800" loading="lazy" />
                 <div class="x-watch__cap">
                   <h3>Reactions</h3>
@@ -407,34 +516,55 @@
         </section>
 
         <section class="section" id="merch" data-nav="Merch">
-          <div class="head">
+          <div class="head x-rv">
             <p class="head__eyebrow">Dropping soon</p>
             <h2>Merch &amp; partners</h2>
           </div>
           <div class="x-merch">
-            <div><h3>Merch</h3><p>Soon</p></div>
-            <div><h3>Partner</h3><p>Your logo</p></div>
-            <div><h3>Partner</h3><p>Your logo</p></div>
+            <div class="x-rv">
+              <p>Coming soon</p><h3>Merch</h3>
+              <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M22 8l-14 8 6 12 6-3v31h24V25l6 3 6-12-14-8c-1 5-5 8-10 8s-9-3-10-8z" /></svg>
+            </div>
+            <div class="x-rv">
+              <p>Your logo</p><h3>Partner</h3>
+              <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 6l7.6 16.4L57 24.6 44.2 37l3.2 17.8L32 46.2 16.6 54.8 19.8 37 7 24.6l17.4-2.2z" /></svg>
+            </div>
+            <div class="x-rv">
+              <p>Your logo</p><h3>Partner</h3>
+              <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="24" /><path d="M8 32h48M32 8c8 7 8 41 0 48M32 8c-8 7-8 41 0 48" /></svg>
+            </div>
           </div>
           <p class="fineprint">Brands: DM us on <a class="link" href="https://instagram.com/letshangout" target="_blank" rel="noopener">Instagram</a> or <a class="link" href="https://facebook.com/letshangoutsa" target="_blank" rel="noopener">Facebook</a>.</p>
         </section>
 
         <section class="section" id="follow">
-          <div class="head">
+          <div class="head x-rv">
             <p class="head__eyebrow">Stay close</p>
             <h2>Follow us</h2>
           </div>
           <div class="x-follow">
-            <a href="https://kick.com/letshangout" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="x-solid" d="M4 3h5v5h2V6h2V3h5v6h-2v2h-2v2h2v2h2v6h-5v-3h-2v-2h-2v5H4z" /></svg>Kick</a>
-            <a href="https://www.youtube.com/@letshangout_sa" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="4" /><path class="x-solid" d="M10 9.2 15 12l-5 2.8z" /></svg>YouTube</a>
-            <a href="https://www.tiktok.com/@letshangoutsa" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5" /><path d="M14 3c.5 2.6 2.3 4.2 5 4.4" /></svg>TikTok</a>
-            <a href="https://instagram.com/letshangout" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><circle class="x-solid" cx="17.5" cy="6.5" r="1.1" /></svg>Instagram</a>
-            <a href="https://facebook.com/letshangoutsa" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 21v-7.5h3l.5-3.5h-3.5V8.2c0-1 .4-1.7 1.8-1.7H18V3.4c-.4-.1-1.5-.2-2.8-.2-2.7 0-4.4 1.6-4.4 4.6V10H8v3.5h2.8V21" /></svg>Facebook</a>
+            <a class="x-rv" href="https://kick.com/letshangout" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="x-solid" d="M4 3h5v5h2V6h2V3h5v6h-2v2h-2v2h2v2h2v6h-5v-3h-2v-2h-2v5H4z" /></svg><span><b>Kick</b><small>letshangout</small></span></a>
+            <a class="x-rv" href="https://www.youtube.com/@letshangout_sa" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="4" /><path class="x-solid" d="M10 9.2 15 12l-5 2.8z" /></svg><span><b>YouTube</b><small>@letshangout_sa</small></span></a>
+            <a class="x-rv" href="https://www.tiktok.com/@letshangoutsa" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5" /><path d="M14 3c.5 2.6 2.3 4.2 5 4.4" /></svg><span><b>TikTok</b><small>@letshangoutsa</small></span></a>
+            <a class="x-rv" href="https://instagram.com/letshangout" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><circle class="x-solid" cx="17.5" cy="6.5" r="1.1" /></svg><span><b>Instagram</b><small>@letshangout</small></span></a>
+            <a class="x-rv" href="https://facebook.com/letshangoutsa" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 21v-7.5h3l.5-3.5h-3.5V8.2c0-1 .4-1.7 1.8-1.7H18V3.4c-.4-.1-1.5-.2-2.8-.2-2.7 0-4.4 1.6-4.4 4.6V10H8v3.5h2.8V21" /></svg><span><b>Facebook</b><small>letshangoutsa</small></span></a>
           </div>
         </section>
       </main>
       <footer class="foot">
-        <p>Let's Hang Out, South Africa · <a class="link" href="https://kick.com/letshangout" target="_blank" rel="noopener">Kick letshangout</a> · <a class="link" href="https://www.youtube.com/@letshangout_sa" target="_blank" rel="noopener">YouTube @letshangout_sa</a> · <a class="link" href="https://www.tiktok.com/@letshangoutsa" target="_blank" rel="noopener">TikTok @letshangoutsa</a> · <a class="link" href="https://instagram.com/letshangout" target="_blank" rel="noopener">Instagram @letshangout</a> · <a class="link" href="https://facebook.com/letshangoutsa" target="_blank" rel="noopener">Facebook letshangoutsa</a></p>
+        <div class="x-end">
+          <a class="x-end__logo" href="#top" aria-label="Let's Hang Out, back to top"><img src="lho-logo-sm.jpg" alt="Let's Hang Out logo" width="400" height="269" loading="lazy" /></a>
+          <p class="x-end__line">See you at the pool.</p>
+          <div class="x-social" aria-label="Follow Let's Hang Out">
+            <a href="https://kick.com/letshangout" target="_blank" rel="noopener" aria-label="Kick: letshangout"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="x-solid" d="M4 3h5v5h2V6h2V3h5v6h-2v2h-2v2h2v2h2v6h-5v-3h-2v-2h-2v5H4z" /></svg></a>
+            <a href="https://www.youtube.com/@letshangout_sa" target="_blank" rel="noopener" aria-label="YouTube: @letshangout_sa"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="4" /><path class="x-solid" d="M10 9.2 15 12l-5 2.8z" /></svg></a>
+            <a href="https://www.tiktok.com/@letshangoutsa" target="_blank" rel="noopener" aria-label="TikTok: @letshangoutsa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5" /><path d="M14 3c.5 2.6 2.3 4.2 5 4.4" /></svg></a>
+            <a href="https://instagram.com/letshangout" target="_blank" rel="noopener" aria-label="Instagram: @letshangout"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><circle class="x-solid" cx="17.5" cy="6.5" r="1.1" /></svg></a>
+            <a href="https://facebook.com/letshangoutsa" target="_blank" rel="noopener" aria-label="Facebook: letshangoutsa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 21v-7.5h3l.5-3.5h-3.5V8.2c0-1 .4-1.7 1.8-1.7H18V3.4c-.4-.1-1.5-.2-2.8-.2-2.7 0-4.4 1.6-4.4 4.6V10H8v3.5h2.8V21" /></svg></a>
+          </div>
+          <a class="x-btn" href="#tickets">Get tickets</a>
+          <p class="x-end__copy">Let's Hang Out, South Africa · © Let's Hang Out 2026</p>
+        </div>
         <nav aria-label="Back to sections" data-auto></nav>
         <a class="badge" href="https://hark.com/" target="_blank" rel="noopener"
           ><span class="hark-mark"></span><span>built by hark</span></a
@@ -535,6 +665,35 @@
           s.style.animationDelay = (-(i % 4) * 0.35 - Math.floor(i / 4) * 0.17).toFixed(2) + "s";
           if (rot[i % 2] > 0) s.style.animationDirection = "reverse";
         });
+      })();
+
+      /* Slim bar after the hero, and staggered reveals on scroll */
+      (function () {
+        var bar = document.getElementById("bar"), hero = document.querySelector(".x-hero"), ticking = false;
+        function sync() {
+          ticking = false;
+          var on = window.scrollY > (hero ? hero.offsetHeight * 0.7 : 300);
+          if (on === bar.classList.contains("is-on")) return;
+          bar.classList.toggle("is-on", on);
+          if (on) bar.removeAttribute("inert"); else bar.setAttribute("inert", "");
+        }
+        window.addEventListener("scroll", function () { if (!ticking) { ticking = true; requestAnimationFrame(sync); } }, { passive: true });
+        sync();
+
+        var calm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        if (calm || !("IntersectionObserver" in window)) return;
+        var items = document.querySelectorAll(".x-rv");
+        Array.prototype.forEach.call(items, function (el) {
+          var sibs = Array.prototype.filter.call(el.parentNode.children, function (c) { return c.classList.contains("x-rv"); });
+          el.style.setProperty("--x-d", Math.min(sibs.indexOf(el), 5) * 90 + "ms");
+        });
+        var io = new IntersectionObserver(function (entries) {
+          entries.forEach(function (e) {
+            if (e.isIntersecting) { e.target.classList.add("is-in"); io.unobserve(e.target); }
+          });
+        }, { rootMargin: "0px 0px -8% 0px", threshold: 0.12 });
+        document.documentElement.classList.add("x-anim");
+        Array.prototype.forEach.call(items, function (el) { io.observe(el); });
       })();
     </script>
     <script>
